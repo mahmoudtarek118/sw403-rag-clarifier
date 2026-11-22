@@ -1,0 +1,17 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (IEEE 830 / ISO 29148 FORMAT)
+Document ID: SRS-SEC-04
+System Name: TrustLink Single Sign-On and Social Identity Federation Service
+Domain: Identity & Access Management (IAM)
+
+1. FUNCTIONAL REQUIREMENTS
+[SRS-SEC-FR-01] The Authentication Gateway shall support OAuth 2.0 and OpenID Connect (OIDC) federation with Google Identity Services and Apple Sign-In.
+[SRS-SEC-FR-02] The system shall enforce Proof Key for Code Exchange (PKCE, RFC 7636) on all authorization code exchange flows to protect public and single-page clients.
+[SRS-SEC-FR-03] When a user authenticates via Apple Sign-In using Private Relay masked email addresses, the User Directory shall bind the relay address to the persistent Apple Subject Identifier (sub) and ensure subsequent logins resolve to the same account.
+[SRS-SEC-FR-04] If a social identity provider returns an email address that already belongs to an existing credential-based account, the system shall require step-up verification of the original account before merging identities.
+[SRS-SEC-FR-05] Upon successful authentication, the Session Manager shall issue an JSON Web Token (JWT) access token with a 15-minute time-to-live (TTL) and a cryptographically signed refresh token with a 14-day rolling sliding window.
+
+2. NON-FUNCTIONAL REQUIREMENTS
+[SRS-SEC-NFR-01] Security: JWT tokens shall be signed using RS256 with 2048-bit RSA keys rotated every 90 days, storing private keys in a FIPS 140-2 Level 3 Hardware Security Module (HSM).
+[SRS-SEC-NFR-02] Performance: The social token exchange endpoint shall complete validation and return issued access tokens in less than 1.2 seconds at the 99th percentile.
+[SRS-SEC-NFR-03] Privacy & Compliance: The system shall adhere to GDPR data minimization standards, requesting only the openid, email, and profile authorization scopes.
+[SRS-SEC-NFR-04] Availability: The identity federation proxy shall maintain 99.99% availability, routing requests across multi-region active-active clusters.

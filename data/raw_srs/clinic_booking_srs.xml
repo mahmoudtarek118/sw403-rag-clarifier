@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<req_document>
+  <title>ClinicCare Patient Scheduling and Appointment Booking System (SRS-CC-01)</title>
+  <version>2.4</version>
+  <domain>Healthcare Information Systems</domain>
+  <section name="Functional Requirements">
+    <requirement id="SRS-CC-FR-01">
+      When a verified patient selects an available physician time slot, the Scheduling Engine shall lock the slot for exactly 10 minutes to prevent double-booking while checkout is completed.
+    </requirement>
+    <requirement id="SRS-CC-FR-02">
+      If two or more patients attempt to book the identical calendar slot concurrently, the system shall assign the slot to the first request received by the database transaction log and display an alternative slot picker to subsequent callers.
+    </requirement>
+    <requirement id="SRS-CC-FR-03">
+      The system shall allow patients to cancel or reschedule an appointment up to 24 hours prior to the scheduled start time without administrative fee penalty.
+    </requirement>
+    <requirement id="SRS-CC-FR-04">
+      Upon successful appointment confirmation, the Notification Service shall transmit an appointment confirmation with iCalendar (.ics) invite and SMS notification within 3.0 seconds.
+    </requirement>
+    <requirement id="SRS-CC-FR-05">
+      The Patient Portal shall authenticate patient identities via multi-factor authentication (TOTP or SMS OTP) before allowing access to electronic protected health information (ePHI).
+    </requirement>
+  </section>
+  <section name="Non-Functional Requirements">
+    <requirement id="SRS-CC-NFR-01">
+      Performance: The appointment search and slot selection page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on standard 4G mobile networks.
+    </requirement>
+    <requirement id="SRS-CC-NFR-02">
+      Security: All patient appointment records and personal demographic data shall be encrypted at rest using AES-256 and in transit using TLS 1.3 in full compliance with HIPAA Security Rule 45 CFR Part 164.
+    </requirement>
+    <requirement id="SRS-CC-NFR-03">
+      Availability: The booking portal shall maintain a minimum service availability of 99.9% uptime measured over every 30-day rolling calendar period.
+    </requirement>
+    <requirement id="SRS-CC-NFR-04">
+      Accessibility: The booking user interface shall comply with World Wide Web Consortium (W3C) Web Content Accessibility Guidelines (WCAG) 2.1 Level AA.
+    </requirement>
+  </section>
+</req_document>

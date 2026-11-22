@@ -1,0 +1,29 @@
+================================================================================
+ISO/IEC/IEEE 29148:2018 REQUIREMENTS ENGINEERING QUALITY STANDARD & CONVENTIONS
+================================================================================
+
+1. CORE CRITERIA FOR INDIVIDUAL REQUIREMENTS:
+- Singularity: A requirement statement shall convey exactly one testable capability or constraint. Avoid combining multiple actions using "and/or", "as well as", or multi-part subordinate clauses.
+- Modality & Conformance:
+  * "shall": Used to declare a mandatory, binding requirement. Every requirement MUST contain "shall".
+  * "should": Indicates a desirable but non-mandatory goal or preference.
+  * "may": Indicates a permissible choice or option.
+  * "will": Denotes a statement of fact or future intention, never an enforceable requirement.
+- Verifiability (Testability): A requirement must be verifiable through inspection, analysis, demonstration, or automated testing. Quantitative thresholds and tolerances must be explicit (e.g., response time <= 1.5 seconds, availability >= 99.95%, AES-256-GCM encryption).
+- Unambiguity: The requirement must have only one possible interpretation by all stakeholders, designers, and testers.
+
+2. FORBIDDEN VAGUE VOCABULARY ("REQUIREMENT SMELLS"):
+Never use subjective, open-ended, or non-verifiable terms:
+- Speed/Performance: "fast", "quickly", "rapid", "instant", "real-time" (without milliseconds/seconds threshold).
+- Security/Safety: "secure", "safe", "foolproof" (without cipher suite, protocol, standard like PCI-DSS/HIPAA, or auth scheme).
+- Usability: "user-friendly", "intuitive", "easy", "simple", "modern", "seamless" (without WCAG 2.1 level, task completion time, or click count).
+- Reliability/Scale: "robust", "resilient", "scalable", "huge traffic" (without RPS, concurrent users, MTBF, or uptime percentage).
+- Vagueness modifiers: "appropriate", "etc.", "and so on", "as needed", "reasonable", "sufficient", "efficient".
+
+3. CANONICAL REQUIREMENT SYNTAX TEMPLATE:
+- Functional Requirement:
+  [Condition] The [System/Component] shall [Action/Capability] [Object/Target] [Constraints/Metric].
+  Example: "When a registered patient submits an appointment request, the Booking Engine shall reserve the selected 30-minute time slot and dispatch an email confirmation within 2.0 seconds."
+- Non-Functional Requirement (NFR):
+  The [System/Component] shall maintain [Quality Attribute] of [Specific Quantifiable Metric] under [Operating Conditions].
+  Example: "The Authentication Service shall complete OpenID Connect PKCE token verification in less than 400 milliseconds at the 99th percentile under a load of 1,500 concurrent requests."

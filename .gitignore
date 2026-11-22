@@ -1,0 +1,29 @@
+# Environment Variables
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Vector Store & Cache
+chroma_db/
+.chroma/
+
+# HuggingFace & PyTorch Cache
+.cache/
+hf_cache/
+
+# Streamlit
+.streamlit/
+
+# OS Specific
+Thumbs.db
+.DS_Store

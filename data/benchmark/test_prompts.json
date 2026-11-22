@@ -1,0 +1,172 @@
+[
+  {
+    "id": "P01",
+    "domain": "Healthcare",
+    "prompt": "I want a fast and secure appointment booking page where patients can book doctors easily.",
+    "expected_ambiguities": [
+      "Appointment cancellation and rescheduling policy window",
+      "Handling concurrent booking attempts for the same time slot",
+      "Calendar integration and multi-time-zone support",
+      "Patient authentication requirements (guest vs registered account)"
+    ],
+    "expected_nfrs": [
+      "Latency: Page load and booking confirmation within 1.5 seconds",
+      "Security: HIPAA compliance and TLS 1.3 encryption in transit",
+      "Availability: 99.9% uptime during operational clinic hours",
+      "Usability: WCAG 2.1 AA accessibility compliance"
+    ]
+  },
+  {
+    "id": "P02",
+    "domain": "FinTech / E-Commerce",
+    "prompt": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
+    "expected_ambiguities": [
+      "Supported payment gateways and tokenization providers (e.g., Stripe, PayPal)",
+      "Policy for handling payment gateway timeouts and automated retry limits",
+      "Digital receipt format (PDF, SMS, email) and localized currency rules",
+      "Refund and chargeback workflow integration"
+    ],
+    "expected_nfrs": [
+      "Security: PCI-DSS Level 1 compliance and zero plaintext card storage",
+      "Performance: Transaction response time under 2.0 seconds at p95",
+      "Reliability: Exactly-once payment processing semantics (idempotency key)",
+      "Auditability: Immutable audit logging of all payment attempts for 7 years"
+    ]
+  },
+  {
+    "id": "P03",
+    "domain": "Analytics / Operations",
+    "prompt": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
+    "expected_ambiguities": [
+      "Specific metrics and KPIs tracked (active sessions, event types, churn rates)",
+      "Definition of 'real-time' (WebSocket push vs polling interval in seconds)",
+      "Role-Based Access Control (RBAC) levels for different management tiers",
+      "Historical data retention window and aggregation granularity"
+    ],
+    "expected_nfrs": [
+      "Performance: Telemetry refresh latency under 1000ms via WebSockets",
+      "Scalability: Support for 500 concurrent administrative viewers",
+      "Data Freshness: Maximum telemetry data delay of 2 seconds from event occurrence",
+      "Responsiveness: UI rendering on desktop and tablet viewports without reflow errors"
+    ]
+  },
+  {
+    "id": "P04",
+    "domain": "EdTech",
+    "prompt": "Students should be able to upload large homework files simply and get graded notifications fast.",
+    "expected_ambiguities": [
+      "Maximum allowed file size per submission and supported MIME types",
+      "Plagiarism detection integration and virus scanning during upload",
+      "Late submission grace periods and version overwriting rules",
+      "Notification delivery channels (push, email, in-app banner)"
+    ],
+    "expected_nfrs": [
+      "Scalability: Support for chunked/resumable file uploads up to 500MB",
+      "Security: Automated anti-malware scanning prior to file persistence",
+      "Performance: Notification dispatch within 3 seconds of grade publishing",
+      "Integrity: SHA-256 checksum verification upon upload completion"
+    ]
+  },
+  {
+    "id": "P05",
+    "domain": "Search / E-Commerce",
+    "prompt": "Add a smart search bar in our catalog that handles typos and shows relevant products instantly.",
+    "expected_ambiguities": [
+      "Typo tolerance algorithm and maximum edit distance threshold (e.g., Levenshtein distance 2)",
+      "Search ranking criteria (exact match vs popularity vs inventory status)",
+      "Multi-language, phonetic, and synonym search support",
+      "Faceted filtering and auto-complete suggestion scope"
+    ],
+    "expected_nfrs": [
+      "Performance: Search query latency under 200ms at p99 for 1M products",
+      "Throughput: Handle at least 2,500 queries per second during peak hours",
+      "Availability: 99.95% search service availability",
+      "Usability: Display top-10 autocomplete suggestions after 3 keystrokes"
+    ]
+  },
+  {
+    "id": "P06",
+    "domain": "Mobile / Cloud",
+    "prompt": "The mobile app needs seamless offline mode so users can save changes locally and sync automatically when back online.",
+    "expected_ambiguities": [
+      "Conflict resolution strategy for concurrent updates (last-write-wins vs field merge vs manual prompt)",
+      "Maximum local storage quota and cache eviction policy for offline data",
+      "Network state detection mechanism (cellular vs Wi-Fi vs metered connections)",
+      "Authentication token expiration handling while offline"
+    ],
+    "expected_nfrs": [
+      "Reliability: Zero data loss during abrupt network disconnection or app termination",
+      "Performance: Background delta sync completion within 5 seconds of reconnecting",
+      "Storage: SQLite/Realm local encryption using AES-256 with biometric key derivation",
+      "Resource Efficiency: Delta sync payload minimization under 50KB per sync batch"
+    ]
+  },
+  {
+    "id": "P07",
+    "domain": "Messaging / DevOps",
+    "prompt": "Provide an automated notification system that alerts users about important account updates without delays.",
+    "expected_ambiguities": [
+      "Definition of 'important account updates' (security alerts, password changes, billing vs marketing)",
+      "User preference management for notification opt-outs and quiet hours",
+      "Fallback cascade if primary delivery channel fails (e.g., SMS fallback for push)",
+      "Rate-limiting and anti-spam throttling per recipient"
+    ],
+    "expected_nfrs": [
+      "Latency: Critical security alert delivery within 2 seconds of trigger",
+      "Reliability: 99.99% guaranteed at-least-once message delivery",
+      "Compliance: CAN-SPAM and GDPR opt-out compliance with 1-click unsubscribe",
+      "Scalability: Capability to burst 50,000 notifications per minute"
+    ]
+  },
+  {
+    "id": "P08",
+    "domain": "Identity & Access Management",
+    "prompt": "Enable one-click social login with Google and Apple so users don't have to remember passwords.",
+    "expected_ambiguities": [
+      "Account linking policy when social email matches an existing password-based account",
+      "Handling Apple Private Relay masked email addresses (@privaterelay.appleid.com)",
+      "Required user profile attributes extracted (name, avatar, locale, email verification status)",
+      "Session duration and token refresh lifecycle"
+    ],
+    "expected_nfrs": [
+      "Security: OAuth 2.0 / OpenID Connect (OIDC) compliance with PKCE validation",
+      "Performance: Social authentication flow completion under 1.8 seconds",
+      "Privacy: GDPR/CCPA data minimization (request only email and public profile scopes)",
+      "Reliability: Graceful fallback error messages if identity provider is unreachable"
+    ]
+  },
+  {
+    "id": "P09",
+    "domain": "Infrastructure / Scalability",
+    "prompt": "The system must handle massive traffic spikes during flash sales without crashing or slowing down.",
+    "expected_ambiguities": [
+      "Quantified target peak load (peak requests/sec, concurrent checkout sessions)",
+      "Queueing or virtual waiting room policy when capacity limit is approached",
+      "Inventory locking mechanism during checkout cart reservation",
+      "Degraded service degradation plan (disabling non-critical background jobs)"
+    ],
+    "expected_nfrs": [
+      "Scalability: Horizontal autoscaling up to 50,000 concurrent checkout users",
+      "Availability: 99.99% system availability during flash sale window",
+      "Performance: 95th percentile API response time under 400ms under 10x normal load",
+      "Resilience: Circuit-breaker tripping within 500ms if payment backend saturates"
+    ]
+  },
+  {
+    "id": "P10",
+    "domain": "Healthcare / Compliance",
+    "prompt": "Allow authorized doctors to export medical records in a user-friendly format while keeping data confidential.",
+    "expected_ambiguities": [
+      "Specific export file formats required (PDF/A, HL7 FHIR JSON, encrypted ZIP, CSV)",
+      "Scope of medical record data included (clinical notes, lab results, DICOM imaging links)",
+      "Dual-authorization or step-up authentication required for sensitive exports",
+      "Audit trail requirements for downloaded export files"
+    ],
+    "expected_nfrs": [
+      "Security: HIPAA Security Rule §164.312 compliant AES-256 file encryption with password-protected archive",
+      "Auditability: Immutable audit record capturing doctor ID, patient ID, timestamp, and export hash",
+      "Performance: Export bundle compilation under 10 seconds for records up to 100MB",
+      "Confidentiality: Watermarking exported documents with viewing clinician identity and timestamp"
+    ]
+  }
+]

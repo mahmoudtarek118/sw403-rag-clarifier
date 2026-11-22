@@ -1,0 +1,17 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (IEEE 830 / ISO 29148 FORMAT)
+Document ID: SRS-ED-06
+System Name: EduSphere Academic Assignment Submission and Grading Pipeline
+Domain: Higher Education Technology
+
+1. FUNCTIONAL REQUIREMENTS
+[SRS-ED-FR-01] The Student Portal shall allow registered students to upload assignment submissions up to 500 Megabytes in PDF, DOCX, ZIP, and MP4 formats.
+[SRS-ED-FR-02] Upon file upload receipt, the Ingestion Pipeline shall compute a SHA-256 cryptographic checksum and dispatch the file to an asynchronous ClamAV virus scanner before storing in cloud storage.
+[SRS-ED-FR-03] The system shall support resumable chunked file uploads (Tus protocol) to permit recovery from interrupted network connections without restarting from zero bytes.
+[SRS-ED-FR-04] When an instructor publishes grades or written feedback, the Notification Gateway shall dispatch an in-app banner and an email notification to the student within 5 seconds.
+[SRS-ED-FR-05] The system shall enforce submission cutoff deadlines with an automated 15-minute grace window, marking submissions received after the window as Late with timestamp recorded to the millisecond.
+
+2. NON-FUNCTIONAL REQUIREMENTS
+[SRS-ED-NFR-01] Throughput: The file upload ingestion cluster shall sustain a concurrent upload throughput of at least 1,000 simultaneous submissions during the 30 minutes preceding deadline cutoffs.
+[SRS-ED-NFR-02] Integrity: The storage engine shall guarantee 99.999999999% (11 9s) file durability and verify SHA-256 hashes before and after persistence.
+[SRS-ED-NFR-03] Security: Student submission files shall be isolated via tenant-specific encryption keys and role-based access preventing unassigned teaching assistants or other students from accessing files.
+[SRS-ED-NFR-04] Usability: The submission progress widget shall display real-time upload percentage, transfer speed (MB/s), and estimated time remaining updated at least once every second.

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<req_document>
+  <title>PayFlow Universal E-Commerce Checkout &amp; Receipt Processing System (SRS-PF-02)</title>
+  <version>3.1</version>
+  <domain>FinTech / Payment Gateways</domain>
+  <section name="Payment Processing Functional Requirements">
+    <requirement id="SRS-PF-FR-01">
+      When a customer clicks the finalize purchase button, the Checkout Service shall generate a unique cryptographic idempotency key (UUIDv4) and transmit the tokenized payload to the primary payment gateway.
+    </requirement>
+    <requirement id="SRS-PF-FR-02">
+      In the event of a payment gateway HTTP 504 gateway timeout, the transaction manager shall execute an exponential backoff retry up to a maximum of 3 attempts before flagging the transaction for manual reconciliation.
+    </requirement>
+    <requirement id="SRS-PF-FR-03">
+      Upon payment settlement confirmation, the Receipt Generation Service shall compile a digitally signed PDF receipt and dispatch it to the customer email address within 2.0 seconds.
+    </requirement>
+    <requirement id="SRS-PF-FR-04">
+      The system shall record all currency transactions in the merchant base currency and the customer billed currency, storing exchange rates fixed at the timestamp of transaction authorization.
+    </requirement>
+  </section>
+  <section name="Security and Reliability Non-Functional Requirements">
+    <requirement id="SRS-PF-NFR-01">
+      Security: The Checkout Service shall comply with Payment Card Industry Data Security Standard (PCI-DSS) Level 1 requirements and shall never persist Primary Account Numbers (PAN) or CVV codes in application logs or databases.
+    </requirement>
+    <requirement id="SRS-PF-NFR-02">
+      Performance: The payment authorization API shall return a decisive HTTP response (Authorized, Declined, or Error) within 1.8 seconds at the 95th percentile under peak traffic loads.
+    </requirement>
+    <requirement id="SRS-PF-NFR-03">
+      Auditability: The system shall maintain an immutable append-only audit trail of every authorization attempt, void, refund, and webhook event with SHA-256 cryptographic chaining for a retention period of 7 years.
+    </requirement>
+    <requirement id="SRS-PF-NFR-04">
+      Availability: The payment processing microservice shall achieve 99.99% monthly availability, tolerating automated failover across two redundant availability zones within 10 seconds.
+    </requirement>
+  </section>
+</req_document>

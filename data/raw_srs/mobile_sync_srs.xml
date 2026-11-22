@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<req_document>
+  <title>OmniSync Mobile Offline Data Synchronization Architecture (SRS-MS-05)</title>
+  <version>1.8</version>
+  <domain>Mobile Cloud Computing</domain>
+  <section name="Functional Requirements">
+    <requirement id="SRS-MS-FR-01">
+      The Mobile Client shall persist all user record modifications locally into an encrypted SQLite database whenever network connectivity is degraded or absent.
+    </requirement>
+    <requirement id="SRS-MS-FR-02">
+      When network connectivity is restored, the Synchronization Manager shall transmit queued mutations to the Cloud Synchronization Endpoint in sequential order using vector clocks.
+    </requirement>
+    <requirement id="SRS-MS-FR-03">
+      In cases of concurrent conflicting edits between client and server, the Synchronization Engine shall apply a deterministic field-level Last-Write-Wins (LWW) merge policy based on verified NTP-synchronized server timestamps.
+    </requirement>
+    <requirement id="SRS-MS-FR-04">
+      If a conflict cannot be automatically reconciled through deterministic merge, the client application shall present a visual diff dialog prompting the user to select the preferred version.
+    </requirement>
+    <requirement id="SRS-MS-FR-05">
+      The Mobile Client shall cap local offline caching storage at 200MB per user, automatically evicting least-recently-accessed media assets when the threshold is exceeded.
+    </requirement>
+  </section>
+  <section name="Non-Functional Requirements">
+    <requirement id="SRS-MS-NFR-01">
+      Reliability: The local storage engine shall guarantee zero data loss of confirmed user inputs during unexpected application termination or operating system process kills.
+    </requirement>
+    <requirement id="SRS-MS-NFR-02">
+      Performance: The delta synchronization batch protocol shall complete transmission and reconciliation within 3.5 seconds for sync payloads under 500KB.
+    </requirement>
+    <requirement id="SRS-MS-NFR-03">
+      Security: Local SQLite databases on iOS and Android shall be encrypted with SQLCipher using 256-bit AES keys stored in Apple Keychain or Android KeyStore.
+    </requirement>
+    <requirement id="SRS-MS-NFR-04">
+      Battery &amp; Network Efficiency: Background synchronization shall defer heavy batch transfers when device battery is below 20% unless connected to an external power source.
+    </requirement>
+  </section>
+</req_document>
