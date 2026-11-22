@@ -79,6 +79,9 @@ class ClarifyResponse(BaseModel):
     non_functional_requirements: List[str]
     retrieved_chunks: List[ChunkCitation]
     validator_flags: List[str]
+    execution_source: Optional[str] = "unknown"
+    fallback_reason: Optional[str] = None
+    model_used: Optional[str] = "unknown"
     latency_sec: float
     token_usage: TokenUsage
 

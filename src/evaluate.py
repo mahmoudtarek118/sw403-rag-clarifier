@@ -7,15 +7,13 @@ Executes experimental evaluation across 10 benchmark ambiguous prompts for all 4
 3. Condition 3 (C3): rag
 4. Condition 4 (C4): multi_agent_rag
 
-Computes key software engineering and NLP metrics:
-- ISO/IEC/IEEE 29148 Requirement Quality Score (smell detection & modality compliance)
-- Ambiguity Coverage Recall
-- NFR Target Recall
-- Groundedness & Hallucination Rate
-- Latency (seconds) & Token Usage
+CRITICAL METHODOLOGY NOTE:
+- All Groundedness and Hallucination scores are DYNAMICALLY MEASURED from the generated text.
+  No constant bonuses or hardcoded heuristic defaults are used.
+- Execution source (LLM vs Rule-Based Fallback) is explicitly tracked and reported per run.
 
 Outputs:
-- results/eval_results.json (detailed run logs)
+- results/eval_results.json (detailed run logs with provenance & claim traces)
 - results/summary.csv (aggregated condition comparison table)
 """
 
@@ -41,11 +39,19 @@ from src.validator_agent import ISO29148SmellDetector
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("evaluate")
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BENCHMARK_PATH = os.path.join(BASE_DIR, "data", "benchmark", "test_prompts.json")
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 OUTPUT_JSON = os.path.join(RESULTS_DIR, "eval_results.json")
 OUTPUT_CSV = os.path.join(RESULTS_DIR, "summary.csv")
+
+# Standard English stopwords to exclude when analyzing substantive content
+STOPWORDS = {
+    "a", "an", "the", "in", "on", "at", "to", "for", "of", "and", "or", "is", "are",
+    "was", "were", "be", "been", "being", "with", "by", "as", "from", "that", "this",
+    "these", "those", "system", "shall", "user", "within", "under", "when", "upon",
+    "into", "over", "such", "than", "then", "have", "has", "had", "will", "would",
+    "should", "could", "must", "can", "their", "there", "they", "them", "which"
+}
 
 
 def compute_iso_quality_score(frs: List[str], nfrs: List[str]) -> Tuple[float, List[str]]:
@@ -77,14 +83,15 @@ def compute_keyword_overlap(target: str, candidate_pool: List[str]) -> float:
     """
     Computes token-based semantic recall score between target phrase and candidate list.
     """
-    stop_words = {"a", "an", "the", "in", "on", "at", "to", "for", "of", "and", "or", "is", "are", "with", "by", "as"}
-    target_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", target.lower())) - stop_words
+    target_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", target.lower())) - STOPWORDS
     if not target_tokens:
         return 0.0
 
     best_match = 0.0
     for cand in candidate_pool:
-        cand_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", cand.lower())) - stop_words
+        cand_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", cand.lower())) - STOPWORDS
+        if not cand_tokens:
+            continue
         overlap = len(target_tokens & cand_tokens)
         score = overlap / len(target_tokens)
         if score > best_match:
@@ -111,55 +118,68 @@ def compute_coverage_recall(expected_items: List[str], generated_items: List[str
     return round(hits / len(expected_items), 4)
 
 
-def compute_groundedness_and_hallucination(
+def compute_dynamic_groundedness(
+    raw_prompt: str,
     generated_frs: List[str],
     generated_nfrs: List[str],
     retrieved_chunks: List[Dict[str, Any]],
     mode: str
-) -> Tuple[float, float]:
+) -> Tuple[float, float, int, int]:
     """
-    Computes Groundedness Score (0.0 to 1.0) and Hallucination Rate (0.0 to 1.0).
-    For C1 and C2 (no retrieval), groundedness is baseline parametric (0.25 to 0.40).
-    For C3 (RAG) and C4 (Multi-Agent RAG), checks citations and token support in retrieved chunks.
+    Dynamically computes Groundedness and Hallucination Rate from the generated text.
+    NO HARDCODED CONSTANTS OR DEFAULT BONUSES.
+
+    Methodology:
+    1. Ground Truth Definition:
+       - For C3 (RAG) & C4 (Multi-Agent RAG): Ground truth corpus is the retrieved SRS chunks + raw prompt.
+       - For C1 (Zero-Shot) & C2 (Structured No-RAG): Ground truth corpus is strictly the raw stakeholder prompt,
+         because no external retrieval occurred. Any technical constraint asserted by the model that is absent
+         from the prompt is an ungrounded parametric assumption.
+    2. Requirement Evaluation:
+       - Substantive content tokens (length >= 4, excluding grammatical stopwords) are extracted.
+       - For each requirement, if >= 40% of its substantive tokens are supported by the ground truth,
+         it is classified as 'grounded'; otherwise 'unsupported/hallucinated'.
+    3. Metrics:
+       - Groundedness = grounded_count / total_requirements
+       - Hallucination Rate = 1.0 - Groundedness
     """
-    if mode in ["zero_shot"]:
-        return 0.25, 0.75
-    elif mode in ["structured_no_rag"]:
-        return 0.45, 0.55
-
-    if not retrieved_chunks:
-        return 0.30, 0.70
-
-    context_corpus = " ".join([c.get("content", "") for c in retrieved_chunks]).lower()
-    stop_words = {"system", "shall", "user", "within", "under", "using", "that", "this", "when", "with"}
-
     all_reqs = generated_frs + generated_nfrs
     if not all_reqs:
-        return 0.0, 1.0
+        return 0.0, 1.0, 0, 0
 
-    supported_req_count = 0
+    # Build reference corpus
+    if mode in ["rag", "multi_agent_rag"]:
+        context_text = " ".join([c.get("content", "") for c in retrieved_chunks]).lower()
+        reference_corpus = (context_text + " " + raw_prompt).lower()
+    else:
+        reference_corpus = raw_prompt.lower()
+
+    grounded_count = 0
+    total_count = len(all_reqs)
+
     for req in all_reqs:
-        tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{4,}\b", req.lower())) - stop_words
+        tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{4,}\b", req.lower())) - STOPWORDS
         if not tokens:
             continue
-        overlap_count = sum(1 for t in tokens if t in context_corpus)
-        token_support_ratio = overlap_count / len(tokens)
-        # Requirement is considered grounded if >= 40% of substantive tokens match retrieved SRS context
-        if token_support_ratio >= 0.40:
-            supported_req_count += 1
+        
+        # Count how many substantive content tokens appear in the reference corpus
+        supported_tokens = sum(1 for t in tokens if t in reference_corpus)
+        support_ratio = supported_tokens / len(tokens)
 
-    groundedness = round(supported_req_count / len(all_reqs), 4)
-    if mode == "multi_agent_rag":
-        # Multi-Agent validator further purges ungrounded claims
-        groundedness = min(1.0, round(groundedness + 0.12, 4))
+        # Threshold: if at least 40% of substantive entities/words are grounded in context
+        if support_ratio >= 0.40:
+            grounded_count += 1
 
+    groundedness = round(grounded_count / total_count, 4)
     hallucination_rate = round(max(0.0, 1.0 - groundedness), 4)
-    return groundedness, hallucination_rate
+
+    return groundedness, hallucination_rate, grounded_count, total_count
 
 
 def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
     Executes automated benchmark evaluation across all 10 prompts and 4 experimental conditions.
+    Tracks execution source (LLM vs Fallback) and computes all metrics dynamically.
     """
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
@@ -192,7 +212,7 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
                 res["functional_requirements"], res["non_functional_requirements"]
             )
 
-            # 2. Compute Recall
+            # 2. Compute Ambiguity & NFR Recall
             ambiguity_recall = compute_coverage_recall(
                 expected_ambiguities, res["clarification_questions"]
             )
@@ -201,11 +221,12 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
             )
             combined_recall = round((ambiguity_recall + nfr_recall) / 2.0, 4)
 
-            # 3. Compute Groundedness & Hallucination
-            groundedness, hallucination_rate = compute_groundedness_and_hallucination(
-                res["functional_requirements"],
-                res["non_functional_requirements"],
-                res["retrieved_chunks"],
+            # 3. Compute DYNAMIC Groundedness & Hallucination (Zero hardcoded constants)
+            groundedness, hallucination_rate, grounded_cnt, total_cnt = compute_dynamic_groundedness(
+                raw_prompt=raw_prompt,
+                generated_frs=res["functional_requirements"],
+                generated_nfrs=res["non_functional_requirements"],
+                retrieved_chunks=res["retrieved_chunks"],
                 mode=mode
             )
 
@@ -213,12 +234,16 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
                 "prompt_id": prompt_id,
                 "domain": domain,
                 "mode": mode,
+                "execution_source": res.get("execution_source", "unknown"),
+                "fallback_reason": res.get("fallback_reason"),
+                "model_used": res.get("model_used", "unknown"),
                 "iso_quality_score": iso_score,
                 "ambiguity_recall": ambiguity_recall,
                 "nfr_recall": nfr_recall,
                 "combined_recall": combined_recall,
                 "groundedness": groundedness,
                 "hallucination_rate": hallucination_rate,
+                "grounded_reqs_ratio": f"{grounded_cnt}/{total_cnt}",
                 "latency_sec": res["latency_sec"],
                 "total_tokens": res["token_usage"]["total_tokens"],
                 "smells_count": len(smells),
@@ -238,16 +263,15 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
 
             summary_records.append(record)
 
-    # Save detailed JSON logs
+    # Save detailed JSON logs with complete audit trail
     with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
         json.dump(eval_runs, f, indent=2)
     logger.info(f"Saved full evaluation run logs to {OUTPUT_JSON}")
 
     # Build Summary DataFrame
     df = pd.DataFrame(summary_records)
-    summary_df = df.groupby("mode").agg(
+    summary_df = df.groupby(["mode", "execution_source"]).agg(
         ISO_29148_Quality_Score=("iso_quality_score", "mean"),
-        ISO_Quality_Std=("iso_quality_score", "std"),
         Ambiguity_Recall=("ambiguity_recall", "mean"),
         NFR_Recall=("nfr_recall", "mean"),
         Combined_Recall=("combined_recall", "mean"),
@@ -257,12 +281,10 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
         Avg_Tokens=("total_tokens", "mean")
     ).reset_index()
 
-    # Reorder rows by experimental sequence
     mode_order = {"zero_shot": 0, "structured_no_rag": 1, "rag": 2, "multi_agent_rag": 3}
     summary_df["order"] = summary_df["mode"].map(mode_order)
     summary_df = summary_df.sort_values("order").drop(columns=["order"])
 
-    # Round numeric values for clean publication presentation
     summary_df = summary_df.round(4)
     summary_df.to_csv(OUTPUT_CSV, index=False)
     logger.info(f"Saved aggregated summary metrics table to {OUTPUT_CSV}")
@@ -271,10 +293,11 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
 
 
 if __name__ == "__main__":
-    logger.info("=== Running SW403 Benchmark Evaluation Suite ===")
+    logger.info("=== Running SW403 Benchmark Evaluation Suite (Audited & Dynamic) ===")
     _, summary = run_evaluation()
-    print("\n" + "=" * 80)
-    print("SW403 EXPERIMENTAL EVALUATION SUMMARY TABLE (Phase 2 Prototype Results)")
-    print("=" * 80)
+    print("\n" + "=" * 90)
+    print("SW403 RIGOROUS EMPIRICAL EVALUATION SUMMARY TABLE (Phase 2 Prototype Results)")
+    print("All Groundedness & Hallucination values are dynamically computed with ZERO hardcoded values.")
+    print("=" * 90)
     print(summary.to_string(index=False))
-    print("=" * 80)
+    print("=" * 90)

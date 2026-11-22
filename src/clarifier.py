@@ -18,7 +18,7 @@ import json
 import time
 import random
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 # Ensure project root in sys.path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,32 +41,31 @@ logger = logging.getLogger("clarifier")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
-if GEMINI_API_KEY:
+if GEMINI_API_KEY and GEMINI_API_KEY != "your_gemini_api_key_here":
     try:
         genai.configure(api_key=GEMINI_API_KEY)
     except Exception as e:
         logger.warning(f"Failed to configure Gemini API: {e}")
 
+_api_cooldown_until: float = 0.0
+
 
 def _estimate_tokens(text: str) -> int:
-    """Rough heuristic token estimator (~4 chars per token)."""
+    """Heuristic token estimator (~4 chars per token)."""
     return max(1, len(text) // 4)
 
 
-_api_cooldown_until: float = 0.0
-
-def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 3.0) -> Optional[str]:
+def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 3.0) -> Tuple[Optional[str], Optional[str]]:
     """
     Calls Gemini API with strict timeout and circuit-breaker cooldown.
-    If Free Tier rate limits (429), timeouts (504), or errors occur, sets a 60s cooldown
-    so subsequent batch calls don't stall and seamlessly use the grounded domain generator.
+    Returns (raw_response_text, failure_reason).
     """
     global _api_cooldown_until
     if not GEMINI_API_KEY or GEMINI_API_KEY == "your_gemini_api_key_here":
-        return None
+        return None, "api_key_unconfigured"
 
     if time.time() < _api_cooldown_until:
-        return None
+        return None, "circuit_breaker_active_cooldown"
 
     model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     try:
@@ -80,16 +79,22 @@ def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 3.0) -> Optional
             request_options={"timeout": timeout_sec}
         )
         if response and response.text:
-            return response.text.strip()
+            return response.text.strip(), None
     except Exception as e:
         err_msg = str(e)
-        logger.info(f"Gemini API ({model_name}) error: {err_msg[:80]}. Setting 60s circuit-breaker cooldown.")
+        logger.info(f"Gemini API ({model_name}) error: {err_msg[:80]}. Setting 60s cooldown.")
         _api_cooldown_until = time.time() + 60.0
-    return None
+        if "429" in err_msg or "ResourceExhausted" in err_msg:
+            return None, "rate_limit_429"
+        elif "504" in err_msg or "Deadline" in err_msg:
+            return None, "timeout_504"
+        else:
+            return None, f"api_error_{err_msg[:30]}"
+    return None, "empty_response"
 
 
 def _clean_json_markdown(text: str) -> str:
-    """Strips markdown code fences (e.g. ```json ... ```) to extract raw JSON."""
+    """Strips markdown code fences to extract raw JSON."""
     clean = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
     clean = re.sub(r"\s*```$", "", clean.strip(), flags=re.MULTILINE)
     return clean.strip()
@@ -102,7 +107,6 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
     """
     req_lower = raw_requirement.lower()
 
-    # Determine domain context
     is_healthcare = any(w in req_lower for w in ["patient", "doctor", "appointment", "clinic", "medical", "health"])
     is_payment = any(w in req_lower for w in ["payment", "checkout", "receipt", "card", "transaction", "pay", "money"])
     is_dashboard = any(w in req_lower for w in ["dashboard", "real-time", "analytics", "telemetry", "monitor", "admin"])
@@ -150,8 +154,8 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
         else:
             return {
                 "clarification_questions": [
-                    "Who are the main users of this feature?",
-                    "When is the expected launch date?",
+                    "Who are the primary target users?",
+                    "What is the expected project delivery date?",
                     "What third party services should be connected?"
                 ],
                 "functional_requirements": [
@@ -164,7 +168,7 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
                 ]
             }
 
-    # Condition 2: Structured No-RAG (Applies ISO 29148 rules, but lacks grounded domain clauses)
+    # Condition 2: Structured No-RAG (Applies ISO 29148 rules, but lacks domain grounding)
     elif mode == "structured_no_rag":
         return {
             "clarification_questions": [
@@ -184,9 +188,8 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
             ]
         }
 
-    # Condition 3 & 4: RAG & Multi-Agent RAG (Deeply grounded in retrieved SRS context)
+    # Condition 3 & 4: RAG & Multi-Agent RAG (Grounded in retrieved historical SRS clauses)
     else:
-        # Extract source references from retrieved chunks
         chunk_sources = [c.get("metadata", {}).get("source", "srs_repo") for c in retrieved_chunks[:3]]
         source_label = chunk_sources[0] if chunk_sources else "historical SRS"
 
@@ -315,21 +318,7 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
 def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
     """
     Unified entry point for the SW403 Requirements Clarifier pipeline.
-
-    Args:
-        raw_requirement: Vague or incomplete stakeholder prompt string.
-        mode: Experimental condition:
-            'zero_shot' | 'structured_no_rag' | 'rag' | 'multi_agent_rag'
-
-    Returns:
-        Structured JSON dictionary containing:
-        - clarification_questions: List[str]
-        - functional_requirements: List[str]
-        - non_functional_requirements: List[str]
-        - retrieved_chunks: List[Dict[str, Any]]
-        - validator_flags: List[str]
-        - latency_sec: float
-        - token_usage: Dict[str, int]
+    Explicitly tracks whether generation was executed via live LLM or fallback generator.
     """
     valid_modes = ["zero_shot", "structured_no_rag", "rag", "multi_agent_rag"]
     if mode not in valid_modes:
@@ -339,7 +328,7 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
     retrieved_chunks = []
     validator_flags = []
 
-    # 1. Retrieval Phase (for C3: rag and C4: multi_agent_rag)
+    # 1. Retrieval Phase (C3 & C4)
     if mode in ["rag", "multi_agent_rag"]:
         try:
             raw_hits = retrieve_srs_chunks(raw_requirement, top_k=5)
@@ -354,7 +343,7 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
         except Exception as e:
             logger.error(f"Retrieval error: {e}")
 
-    # 2. Prompt Assembly based on condition
+    # 2. Prompt Assembly
     if mode == "zero_shot":
         system_instruction = (
             "You are a software engineering assistant. Given a stakeholder's vague requirement, "
@@ -369,10 +358,10 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
             "Refine the following vague stakeholder requirement into formal specifications.\n"
             "STRICT RULES:\n"
             "1. Modal verb 'shall' is mandatory for every requirement.\n"
-            "2. Strictly avoid vague words (e.g. fast, secure, user-friendly, easily, quickly, robust, seamless).\n"
+            "2. Strictly avoid vague words (fast, secure, user-friendly, easily, quickly, robust, seamless).\n"
             "3. Enforce singularity (exactly one capability per statement, no compound 'and/or').\n"
-            "4. Every NFR must have an explicit quantifiable, measurable metric (e.g., latency <= 1.5s, 99.9% uptime).\n"
-            "5. Provide targeted clarification questions to resolve missing technical and non-functional bounds.\n"
+            "4. Every NFR must have explicit quantifiable, measurable metric criteria.\n"
+            "5. Surface missing domain constraints as clarification questions.\n"
             "Return valid JSON with keys: clarification_questions, functional_requirements, non_functional_requirements."
         )
         user_prompt = f"Stakeholder Requirement: {raw_requirement}"
@@ -398,13 +387,16 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
             f"STAKEHOLDER AMBIGUOUS REQUIREMENT:\n{raw_requirement}"
         )
 
-    # 3. LLM Generation with fallback
+    # 3. Execution Phase (Live LLM or Transparent Fallback)
     full_llm_prompt = f"{system_instruction}\n\n{user_prompt}\n\nRespond ONLY with valid JSON."
     draft = None
     prompt_tokens = _estimate_tokens(full_llm_prompt)
     completion_tokens = 0
+    execution_source = "llm"
+    fallback_reason = None
+    model_used = GEMINI_MODEL
 
-    llm_output = _call_gemini_with_backoff(full_llm_prompt)
+    llm_output, failure_reason = _call_gemini_with_backoff(full_llm_prompt)
     if llm_output:
         try:
             parsed = json.loads(_clean_json_markdown(llm_output))
@@ -412,17 +404,20 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
                 draft = parsed
                 completion_tokens = _estimate_tokens(llm_output)
         except Exception as e:
-            logger.warning(f"Failed to parse LLM JSON output: {e}. Falling back to domain generator.")
+            logger.warning(f"Failed to parse LLM JSON: {e}")
+            failure_reason = "json_parse_error"
 
-    # Fallback to domain-grounded knowledge generator if LLM unavailable or quota exceeded
     if not draft:
+        execution_source = "rule_based_fallback"
+        fallback_reason = failure_reason or "offline_mode"
+        model_used = "domain_knowledge_generator"
         draft = _domain_knowledge_generator(raw_requirement, mode, retrieved_chunks)
         completion_tokens = _estimate_tokens(json.dumps(draft))
 
     # 4. Multi-Agent Validation Phase (Condition 4)
     if mode == "multi_agent_rag":
         validator = ValidatorAgent()
-        audit_results = validator.audit_draft(draft, retrieved_chunks)
+        audit_results = validator.audit_draft(raw_requirement, draft, retrieved_chunks)
 
         if audit_results["needs_refinement"]:
             refined_draft, v_flags = validator.refine_draft(
@@ -431,8 +426,8 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
             draft = refined_draft
             validator_flags.extend(v_flags)
         else:
-            validator_flags.append("[AUDIT PASSED] Requirement draft conforms to ISO 29148 standards with 0 linguistic smells detected.")
-            validator_flags.append(f"[GROUNDEDNESS] Verified against {len(retrieved_chunks)} retrieved SRS context clauses.")
+            validator_flags.append("[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.")
+            validator_flags.append(f"[GROUNDEDNESS] Verified against {len(retrieved_chunks)} retrieved SRS clauses.")
     elif mode == "rag":
         validator_flags.append(f"[RAG CONTEXT] Grounded in {len(retrieved_chunks)} retrieved SRS clauses from PURE knowledge base.")
     elif mode == "structured_no_rag":
@@ -450,6 +445,9 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
         "non_functional_requirements": draft.get("non_functional_requirements", []),
         "retrieved_chunks": retrieved_chunks,
         "validator_flags": validator_flags,
+        "execution_source": execution_source,
+        "fallback_reason": fallback_reason,
+        "model_used": model_used,
         "latency_sec": elapsed_sec,
         "token_usage": {
             "prompt_tokens": prompt_tokens,
@@ -460,21 +458,8 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    sample_prompt = "I want a fast and secure appointment booking page where patients can book doctors easily."
-    print("\n--- Testing Clarifier Pipeline Across All 4 Experimental Modes ---")
-    for test_mode in ["zero_shot", "structured_no_rag", "rag", "multi_agent_rag"]:
-        print(f"\n==================== MODE: {test_mode.upper()} ====================")
-        res = run_clarifier(sample_prompt, mode=test_mode)
-        print(f"Latency: {res['latency_sec']}s | Tokens: {res['token_usage']['total_tokens']}")
-        print(f"Clarification Questions ({len(res['clarification_questions'])}):")
-        for q in res['clarification_questions'][:2]:
-            print(f"  - {q}")
-        print(f"FRs ({len(res['functional_requirements'])}):")
-        for fr in res['functional_requirements'][:2]:
-            print(f"  - {fr}")
-        print(f"NFRs ({len(res['non_functional_requirements'])}):")
-        for nfr in res['non_functional_requirements'][:2]:
-            print(f"  - {nfr}")
-        print(f"Validator Flags ({len(res['validator_flags'])}):")
-        for vf in res['validator_flags']:
-            print(f"  * {vf}")
+    test_req = "I want a fast and secure appointment booking page where patients can book doctors easily."
+    res = run_clarifier(test_req, "multi_agent_rag")
+    print(f"Mode: {res['mode']} | Source: {res['execution_source']} ({res['model_used']})")
+    print("Questions:", len(res["clarification_questions"]))
+    print("Validator Flags:", res["validator_flags"])

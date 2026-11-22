@@ -1,5 +1,5 @@
-mode,ISO_29148_Quality_Score,ISO_Quality_Std,Ambiguity_Recall,NFR_Recall,Combined_Recall,Groundedness,Hallucination_Rate,Avg_Latency_Sec,Avg_Tokens
-zero_shot,0.3062,0.0364,0.0,0.0,0.0,0.25,0.75,0.0336,225.0
-structured_no_rag,0.9667,0.0,0.025,0.325,0.175,0.45,0.55,0.0,475.6
-rag,0.9379,0.0172,0.275,0.625,0.45,0.3429,0.6571,0.3636,1126.7
-multi_agent_rag,0.94,0.0162,0.275,0.625,0.45,0.4629,0.5371,0.0118,1126.7
+mode,execution_source,ISO_29148_Quality_Score,Ambiguity_Recall,NFR_Recall,Combined_Recall,Groundedness,Hallucination_Rate,Avg_Latency_Sec,Avg_Tokens
+zero_shot,rule_based_fallback,0.4012,0.0,0.0,0.0,0.075,0.925,0.0615,225.7
+structured_no_rag,rule_based_fallback,0.9667,0.025,0.25,0.1375,0.0,1.0,0.0,457.8
+rag,rule_based_fallback,0.9693,0.275,0.625,0.45,0.3572,0.6428,0.5362,1126.7
+multi_agent_rag,rule_based_fallback,0.9714,0.275,0.625,0.45,0.3572,0.6428,0.026,1126.7

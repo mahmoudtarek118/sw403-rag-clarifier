@@ -137,6 +137,11 @@ with tab_interactive:
         m_col3.metric("Tokens Consumed", f"{result['token_usage']['total_tokens']}")
         m_col4.metric("Citations Retrieved", f"{len(result['retrieved_chunks'])}")
 
+        engine_label = result.get('execution_source', 'llm')
+        model_label = result.get('model_used', 'unknown')
+        reason_label = f" | Note: {result.get('fallback_reason')}" if result.get('fallback_reason') else ""
+        st.caption(f"⚙️ **Execution Source:** `{engine_label}` | **Model/Engine:** `{model_label}`{reason_label}")
+
         st.markdown("---")
 
         # Clarification Questions Section

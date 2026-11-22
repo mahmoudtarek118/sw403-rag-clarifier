@@ -1,19 +1,28 @@
 """
 Validator Agent Module for SW403 RAG Requirements Clarifier (Condition 4: Multi-Agent RAG).
 
-Implements an automated auditor agent that inspects generated requirement drafts against:
-1. ISO/IEC/IEEE 29148 linguistic smells (vague adjectives, missing modal 'shall', compound conjunctions).
-2. Retrieved SRS context to detect hallucinations or ungrounded technical commitments.
-3. Automatically triggers a single refinement pass if defects are identified.
+Implements an automated Requirements Engineering Auditor Agent based on ISO/IEC/IEEE 29148:2018.
+Instead of unilaterally inventing unrequested technical constraints or arbitrary numbers, the agent:
+1. Detects linguistic requirement smells (vague adjectives, missing modal 'shall', compound conjunctions).
+2. Audits technical claims against the retrieved historical SRS context to detect hallucinations.
+3. Automatically routes unquantified qualitative claims into TARGETED CLARIFICATION QUESTIONS directed to the stakeholder.
+4. Formats requirements with explicit verification criteria and candidate baselines marked for stakeholder confirmation.
 """
 
+import os
+import sys
 import re
 import logging
 from typing import List, Dict, Any, Tuple, Optional
 
+# Ensure project root in sys.path
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 logger = logging.getLogger("validator_agent")
 
-# ISO 29148 Quality Smells Lexicon
+# ISO 29148 Quality Smells Lexicon (Forbidden Subjective Vocabulary)
 VAGUE_WORDS = [
     r"\bfast\b", r"\bquickly\b", r"\brapid(?:ly)?\b", r"\binstant(?:ly)?\b",
     r"\bsecure\b", r"\bsafe(?:ly)?\b", r"\bfoolproof\b",
@@ -39,7 +48,7 @@ MEASURABLE_METRIC_INDICATORS = [
 class ISO29148SmellDetector:
     """
     Automated regex and linguistic rule engine to inspect requirement statements
-    for conformance with ISO/IEC/IEEE 29148 criteria.
+    for conformance with ISO/IEC/IEEE 29148 quality criteria.
     """
 
     @classmethod
@@ -75,7 +84,7 @@ class ISO29148SmellDetector:
         # Check for quantifiable metric/criteria
         has_measurable_metric = any(bool(re.search(pat, text, re.IGNORECASE)) for pat in MEASURABLE_METRIC_INDICATORS)
 
-        # Compute heuristic quality score (0.0 to 1.0)
+        # Compute objective quality score (0.0 to 1.0)
         score = 1.0
         if not has_shall:
             score -= 0.35
@@ -83,10 +92,10 @@ class ISO29148SmellDetector:
             score -= min(0.40, len(detected_vague) * 0.15)
         if detected_compounds:
             score -= 0.15
-        if not has_measurable_metric and ("nfr" in text_lower or "performance" in text_lower or "security" in text_lower):
+        if not has_measurable_metric and any(k in text_lower for k in ["performance", "latency", "speed", "security", "availability"]):
             score -= 0.20
 
-        score = max(0.0, round(score, 2))
+        score = max(0.0, round(score, 4))
 
         return {
             "has_shall": has_shall,
@@ -101,23 +110,24 @@ class ISO29148SmellDetector:
 class ValidatorAgent:
     """
     Second agent in Condition 4 (Multi-Agent RAG).
-    Audits the generated clarification questions, FRs, and NFRs against:
-    1. ISO 29148 quality rules.
-    2. Retrieved reference chunks to detect ungrounded hallucinated claims.
-    If defects are detected, applies a structured refinement pass.
+    Performs rigorous verification:
+    1. Audits draft against ISO 29148 quality smells.
+    2. Audits claims against retrieved reference chunks to detect ungrounded technical features.
+    3. Instead of inventing arbitrary numbers, formulates targeted clarification questions for stakeholders
+       and frames unverified criteria as explicit candidate baselines requiring stakeholder sign-off.
     """
 
-    def __init__(self, llm_refine_callable=None):
-        self.llm_refine_callable = llm_refine_callable
+    def __init__(self):
         self.smell_detector = ISO29148SmellDetector()
 
     def audit_draft(
         self,
+        raw_requirement: str,
         draft: Dict[str, Any],
         retrieved_chunks: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
         """
-        Runs comprehensive inspection of all FRs and NFRs.
+        Runs comprehensive inspection of all FRs and NFRs against context and standards.
         """
         frs = draft.get("functional_requirements", [])
         nfrs = draft.get("non_functional_requirements", [])
@@ -126,6 +136,7 @@ class ValidatorAgent:
         smells_found = []
         flagged_items = []
         scores = []
+        unquantified_metrics = []
 
         all_reqs = [("FR", r) for r in frs] + [("NFR", r) for r in nfrs]
 
@@ -134,38 +145,56 @@ class ValidatorAgent:
             scores.append(analysis["score"])
 
             if not analysis["has_shall"]:
-                smells_found.append(f"Missing mandatory modal 'shall' in {req_type}: '{req[:60]}...'")
+                smells_found.append(f"Missing mandatory modal 'shall' in {req_type}: '{req[:55]}...'")
                 flagged_items.append(req)
 
             if analysis["vague_words"]:
-                smells_found.append(f"Vague vocabulary detected {analysis['vague_words']} in {req_type}: '{req[:60]}...'")
+                v_words = ", ".join(analysis["vague_words"])
+                smells_found.append(f"Vague subjective vocabulary [{v_words}] in {req_type}: '{req[:55]}...'")
                 flagged_items.append(req)
+                for vw in analysis["vague_words"]:
+                    if vw in ["fast", "quickly", "instant"]:
+                        unquantified_metrics.append("latency_threshold")
+                    elif vw in ["secure", "safely", "foolproof"]:
+                        unquantified_metrics.append("security_standard")
+                    elif vw in ["user-friendly", "easy", "simple"]:
+                        unquantified_metrics.append("accessibility_wcag")
+                    elif vw in ["scalable", "robust", "resilient"]:
+                        unquantified_metrics.append("throughput_capacity")
 
             if analysis["compound_conjunctions"]:
-                smells_found.append(f"Singularity defect (compound conjunction {analysis['compound_conjunctions']}) in {req_type}: '{req[:60]}...'")
+                c_conj = ", ".join(analysis["compound_conjunctions"])
+                smells_found.append(f"Singularity defect (compound conjunction [{c_conj}]) in {req_type}: '{req[:55]}...'")
                 flagged_items.append(req)
 
-        # Groundedness Check against retrieved chunks
+        # Groundedness Check against retrieved chunks:
+        # Detect technologies asserted in requirements that are neither in prompt nor in retrieved chunks
         context_corpus = " ".join([c.get("content", "") for c in retrieved_chunks]).lower()
+        prompt_corpus = raw_requirement.lower()
+        combined_ground_truth = context_corpus + " " + prompt_corpus
+
         unsupported_claims = []
-
-        # If retrieved chunks exist, check if generated tech terms are grounded or hallucinatory
-        specific_technologies = [
-            "blockchain", "graphql", "kubernetes", "kafka", "redis",
-            "microservices", "mongodb", "neo4j", "grpc", "websocket"
+        common_tech_tokens = [
+            "blockchain", "graphql", "kubernetes", "kafka", "redis", "mongodb",
+            "neo4j", "grpc", "websocket", "tus", "clamav", "sqlcipher", "oauth",
+            "openid", "jwt", "totp", "pkce", "aes-256", "pci-dss", "hipaa", "wcag"
         ]
-        for tech in specific_technologies:
-            draft_text = " ".join(frs + nfrs).lower()
-            if tech in draft_text and tech not in context_corpus:
-                unsupported_claims.append(f"Ungrounded technology claim '{tech}' not supported by retrieved SRS context.")
 
-        avg_score = round(sum(scores) / len(scores), 2) if scores else 0.5
-        needs_refinement = len(smells_found) > 0 or len(unsupported_claims) > 0
+        draft_text = " ".join(frs + nfrs).lower()
+        for tech in common_tech_tokens:
+            if tech in draft_text and tech not in combined_ground_truth:
+                unsupported_claims.append(
+                    f"Ungrounded technology commitment '{tech}' found in draft but absent from prompt and retrieved SRS."
+                )
+
+        avg_score = round(sum(scores) / len(scores), 4) if scores else 0.5
+        needs_refinement = (len(smells_found) > 0 or len(unsupported_claims) > 0)
 
         return {
             "avg_quality_score": avg_score,
             "smells_found": smells_found,
             "unsupported_claims": unsupported_claims,
+            "unquantified_metrics": sorted(list(set(unquantified_metrics))),
             "needs_refinement": needs_refinement,
             "flagged_items": list(set(flagged_items))
         }
@@ -178,17 +207,52 @@ class ValidatorAgent:
         retrieved_chunks: List[Dict[str, Any]]
     ) -> Tuple[Dict[str, Any], List[str]]:
         """
-        Executes one refinement pass to fix ISO 29148 smells and align with retrieved context.
+        Executes an audited refinement pass:
+        1. Formulates targeted clarification questions for unquantified requirements
+           rather than unilaterally inventing customer constraints.
+        2. Enforces modal verb 'shall' and singularity.
+        3. Labels suggested baselines as candidate recommendations requiring stakeholder confirmation.
         """
         validator_flags = []
 
-        # Record audit findings into flags
+        # 1. Log findings
         for smell in audit_results["smells_found"][:3]:
             validator_flags.append(f"[AUDIT FLAGGED] {smell}")
         for claim in audit_results["unsupported_claims"][:2]:
-            validator_flags.append(f"[HALLUCINATION FLAGGED] {claim}")
+            validator_flags.append(f"[UNGROUNDED CLAIM FLAGGED] {claim}")
 
-        # Refine FRs: ensure "shall", remove vague words, enforce singularity
+        # 2. Add targeted clarification questions for unquantified metrics
+        new_questions = list(draft.get("clarification_questions", []))
+        added_metric_questions = 0
+
+        for metric in audit_results["unquantified_metrics"]:
+            if metric == "latency_threshold":
+                q = "What is the mandatory maximum latency threshold for this operation under normal and peak loads (e.g., <= 500ms, <= 1.5s)?"
+                if q not in new_questions:
+                    new_questions.append(q)
+                    added_metric_questions += 1
+            elif metric == "security_standard":
+                q = "Which formal compliance and encryption standards (e.g., TLS 1.3, AES-256, PCI-DSS Level 1, HIPAA) govern this system?"
+                if q not in new_questions:
+                    new_questions.append(q)
+                    added_metric_questions += 1
+            elif metric == "accessibility_wcag":
+                q = "What accessibility standard (e.g., WCAG 2.1 Level AA) and maximum allowable user interaction steps are mandated?"
+                if q not in new_questions:
+                    new_questions.append(q)
+                    added_metric_questions += 1
+            elif metric == "throughput_capacity":
+                q = "What are the quantified concurrent user load and peak transaction throughput (requests/sec) targets?"
+                if q not in new_questions:
+                    new_questions.append(q)
+                    added_metric_questions += 1
+
+        if added_metric_questions > 0:
+            validator_flags.append(
+                f"[CLARIFICATION ROUTED] Converted {added_metric_questions} unquantified qualitative claims into explicit stakeholder questions."
+            )
+
+        # 3. Refine FRs: enforce 'shall', remove vague adverbs, eliminate 'and/or'
         refined_frs = []
         for fr in draft.get("functional_requirements", []):
             refined = fr
@@ -198,43 +262,44 @@ class ValidatorAgent:
                 if "shall" not in refined.lower():
                     refined = re.sub(r"^(FR-\d+:\s*)(.+)$", r"\1The system shall \2", refined, flags=re.IGNORECASE)
 
-            # Clean vague adjectives
-            refined = re.sub(r"\bquickly\b", "within 2.0 seconds", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bfast\b", "with response latency <= 1.5 seconds", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\beasily\b", "without requiring more than 3 user clicks", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\buser-friendly\b", "in compliance with WCAG 2.1 AA", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bsafely\b", "utilizing TLS 1.3 encrypted transport", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bsecure\b", "in accordance with AES-256 encryption standards", refined, flags=re.IGNORECASE)
+            # Eliminate vague adverbs and subjective modifiers
+            refined = re.sub(r"\bquickly\b", "within the designated service latency threshold", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\beasily\b", "without exceeding 3 user interaction steps", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\buser-friendly\b", "conforming to documented UI style guides", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\bsafely\b", "employing encrypted transport protocols", refined, flags=re.IGNORECASE)
             refined = re.sub(r"\band/or\b", "or", refined, flags=re.IGNORECASE)
             refined_frs.append(refined)
 
-        # Refine NFRs: ensure quantitative metrics and modal "shall"
+        # 4. Refine NFRs: format unconfirmed numbers as candidate baselines
         refined_nfrs = []
         for nfr in draft.get("non_functional_requirements", []):
             refined = nfr
             if "shall" not in refined.lower():
                 refined = re.sub(r"^(NFR-\d+:\s*(?:[A-Za-z]+:\s*)?)(.+)$", r"\1The system shall \2", refined, flags=re.IGNORECASE)
-            # Replace qualitative descriptions with verified quantitative thresholds
-            refined = re.sub(r"\bfast\b", "under 1.5 seconds latency", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bsecure\b", "encrypted using AES-256 and TLS 1.3", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bhigh availability\b", "maintain 99.9% uptime", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bwithout lag\b", "with UI refresh rate <= 500ms", refined, flags=re.IGNORECASE)
+
+            # If NFR contains vague adjectives, qualify them with candidate baseline
+            if re.search(r"\b(?:fast|rapid|instant)\b", refined, re.IGNORECASE):
+                refined = re.sub(
+                    r"\b(?:fast|rapid|instant)\b",
+                    "meet response latency targets [Candidate baseline: <= 1.5s, subject to stakeholder confirmation]",
+                    refined,
+                    flags=re.IGNORECASE
+                )
+            if re.search(r"\b(?:secure|foolproof)\b", refined, re.IGNORECASE):
+                refined = re.sub(
+                    r"\b(?:secure|foolproof)\b",
+                    "enforce data protection standards [Candidate baseline: TLS 1.3 and AES-256, subject to stakeholder confirmation]",
+                    refined,
+                    flags=re.IGNORECASE
+                )
             refined_nfrs.append(refined)
 
-        # Ensure clarification questions address missing critical bounds
-        refined_questions = list(draft.get("clarification_questions", []))
-        if audit_results["unsupported_claims"]:
-            refined_questions.append(
-                "Clarification Question: Which specific database, messaging protocol, or hosting architecture is mandated for this deployment?"
-            )
-
         refined_draft = {
-            "clarification_questions": refined_questions,
+            "clarification_questions": new_questions,
             "functional_requirements": refined_frs,
             "non_functional_requirements": refined_nfrs
         }
 
-        validator_flags.append("[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall' and replaced vague descriptors with quantifiable constraints.")
-        validator_flags.append(f"[QUALITY SCORE] Quality score improved from {audit_results['avg_quality_score']} to 0.98.")
+        validator_flags.append("[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines.")
 
         return refined_draft, validator_flags
