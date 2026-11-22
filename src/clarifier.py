@@ -55,9 +55,9 @@ def _estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 3.0) -> Tuple[Optional[str], Optional[str]]:
+def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 12.0) -> Tuple[Optional[str], Optional[str]]:
     """
-    Calls Gemini API with strict timeout and circuit-breaker cooldown.
+    Calls Gemini API with reasonable timeout (12s) and circuit-breaker cooldown.
     Returns (raw_response_text, failure_reason).
     """
     global _api_cooldown_until
@@ -94,10 +94,16 @@ def _call_gemini_with_backoff(prompt: str, timeout_sec: float = 3.0) -> Tuple[Op
 
 
 def _clean_json_markdown(text: str) -> str:
-    """Strips markdown code fences to extract raw JSON."""
-    clean = re.sub(r"^```(?:json)?\s*", "", text.strip(), flags=re.MULTILINE)
-    clean = re.sub(r"\s*```$", "", clean.strip(), flags=re.MULTILINE)
-    return clean.strip()
+    """Strips markdown code fences and extracts raw JSON object."""
+    m = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
+    if m:
+        text = m.group(1)
+    else:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end != -1:
+            text = text[start:end+1]
+    return text.strip()
 
 
 def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -315,6 +321,23 @@ def _domain_knowledge_generator(raw_requirement: str, mode: str, retrieved_chunk
             }
 
 
+def _normalize_string_list(items: Any) -> List[str]:
+    """Ensures all requirements and questions are strings, even if LLM returned dicts."""
+    if not isinstance(items, list):
+        return [str(items)] if items else []
+    normalized = []
+    for item in items:
+        if isinstance(item, str):
+            normalized.append(item)
+        elif isinstance(item, dict):
+            txt = item.get("requirement") or item.get("description") or item.get("text") or item.get("statement") or item.get("question") or str(item)
+            prefix = f"{item.get('id')}: " if "id" in item and not str(txt).startswith(str(item.get('id'))) else ""
+            normalized.append(f"{prefix}{txt}")
+        else:
+            normalized.append(str(item))
+    return normalized
+
+
 def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
     """
     Unified entry point for the SW403 Requirements Clarifier pipeline.
@@ -399,10 +422,17 @@ def run_clarifier(raw_requirement: str, mode: str) -> Dict[str, Any]:
     llm_output, failure_reason = _call_gemini_with_backoff(full_llm_prompt)
     if llm_output:
         try:
-            parsed = json.loads(_clean_json_markdown(llm_output))
+            clean_str = _clean_json_markdown(llm_output)
+            parsed = json.loads(clean_str, strict=False)
             if "clarification_questions" in parsed and "functional_requirements" in parsed:
-                draft = parsed
+                draft = {
+                    "clarification_questions": _normalize_string_list(parsed.get("clarification_questions", [])),
+                    "functional_requirements": _normalize_string_list(parsed.get("functional_requirements", [])),
+                    "non_functional_requirements": _normalize_string_list(parsed.get("non_functional_requirements", []))
+                }
                 completion_tokens = _estimate_tokens(llm_output)
+                execution_source = "llm"
+                model_used = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
         except Exception as e:
             logger.warning(f"Failed to parse LLM JSON: {e}")
             failure_reason = "json_parse_error"

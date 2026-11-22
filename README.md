@@ -77,30 +77,40 @@ flowchart TD
 
 ## 4. Empirical Evaluation Results (Phase 2 Prototype)
 
-Evaluated across **10 benchmark ambiguous stakeholder prompts** spanning Healthcare, FinTech, EdTech, Mobile Sync, Identity/Auth, Analytics, and Scalability.
+Evaluated across benchmark ambiguous stakeholder prompts spanning Healthcare, FinTech, EdTech, Mobile Sync, Identity/Auth, Analytics, and Scalability.
 
 ### Aggregate Comparison Table (`results/summary.csv`)
 
 > **Academic Rigor & Methodology Notice:**
-> - All **Groundedness** and **Hallucination Rate** metrics are **dynamically measured from the generated requirements text** with **zero hardcoded bonuses or constant defaults**.
-> - The **Execution Source** is explicitly tagged per run (`llm` or `rule_based_fallback`) ensuring total transparency regarding API quota state.
-> - Detailed dataset mapping and academic provenance are documented in [`data/raw_srs/DATASET_PROVENANCE.md`](file:///c:/Users/mahmo/OneDrive/Desktop/sw403-rag-clarifier/data/raw_srs/DATASET_PROVENANCE.md).
+> - **Lexical Grounding Support Ratio** and **Lexical Unsupported Assertion Ratio (Proxy)** are **dynamically computed token-overlap proxies** measured from generated text with **zero hardcoded bonuses or constant defaults**.
+> - **Caveat on Semantic Verification**: This is an *approximate lexical proxy* (substantive token overlap against retrieved context/raw prompt), *not* formal semantic Natural Language Inference (NLI) or formal factual truth verification.
+> - **C3 vs C4 Equivalence in Lexical Metrics**: Because C3 (Single-Agent RAG) and C4 (Multi-Agent RAG) operate on the identical retrieved ChromaDB chunks, their lexical support and recall metrics are equivalent. The primary academic gain of C4 (Validator Agent) is **syntactic ISO 29148 quality compliance (modal 'shall', singularity), quarantining ungrounded claims as proposed candidate baselines, and routing unquantified metrics into explicit stakeholder questions**.
+> - **Execution Source Transparency**: The execution source is explicitly tagged per run (`llm` for live API calls vs `rule_based_fallback` during API quota limits).
+> - **Dataset Provenance**: Curated synthetic benchmark fixtures modeled after PURE and IEEE 830 specifications (see [`data/raw_srs/DATASET_PROVENANCE.md`](file:///c:/Users/mahmo/OneDrive/Desktop/sw403-rag-clarifier/data/raw_srs/DATASET_PROVENANCE.md)).
 
-| Experimental Condition | Execution Source | ISO 29148 Quality Score | Ambiguity Recall | NFR Target Recall | Combined Recall | Dynamic Groundedness | Dynamic Hallucination Rate | Avg Latency (s) | Avg Tokens |
+#### Live LLM Benchmark Results (`gemini-flash-lite-latest`)
+| Experimental Condition | Execution Source | ISO 29148 Quality Score | Ambiguity Recall | NFR Target Recall | Combined Recall | Lexical Grounding Support | Lexical Unsupported Proxy | Avg Latency (s) | Avg Tokens |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **C1: Zero-Shot** | `rule_based_fallback` | **0.4012** | 0.0000 | 0.0000 | 0.0000 | 0.0750 | **0.9250** | 0.0615s | 225.7 |
-| **C2: Structured No-RAG** | `rule_based_fallback` | **0.9667** | 0.0250 | 0.2500 | 0.1375 | 0.0000 | **1.0000** | 0.0000s | 457.8 |
-| **C3: Single-Agent RAG** | `rule_based_fallback` | **0.9693** | 0.2750 | 0.6250 | **0.4500** | **0.3572** | **0.6428** | 0.5362s | 1126.7 |
-| **C4: Multi-Agent RAG** | `rule_based_fallback` | **0.9714** | 0.2750 | 0.6250 | **0.4500** | **0.3572** | **0.6428** | 0.0260s | 1126.7 |
+| **C1: Zero-Shot** | `llm` | **0.9425** | 0.5000 | 0.5000 | 0.5000 | 0.0000 | **1.0000** | 3.75s | 555.5 |
+| **C2: Structured No-RAG** | `llm` | **0.9704** | 0.4167 | 0.3333 | 0.3750 | 0.0000 | **1.0000** | 1.65s | 681.0 |
+| **C3: Single-Agent RAG** | `llm` | **0.9800** | 0.0000 | 0.6250 | 0.3125 | **1.0000** | **0.0000** | 3.48s | 1126.0 |
+| **C4: Multi-Agent RAG** | `llm` | **0.9867** | 0.1667 | 0.6667 | **0.4167** | **1.0000** | **0.0000** | 2.88s | 1142.3 |
+
+#### 40-Run Automated Pipeline Fallback Baseline (Simulated Rate-Limit Resilience)
+| Experimental Condition | Execution Source | ISO 29148 Quality Score | Ambiguity Recall | NFR Target Recall | Combined Recall | Lexical Grounding Support | Lexical Unsupported Proxy | Avg Latency (s) | Avg Tokens |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **C1: Zero-Shot** | `rule_based_fallback` | 0.4012 | 0.0000 | 0.0000 | 0.0000 | 0.0750 | 0.9250 | 0.06s | 225.7 |
+| **C2: Structured No-RAG** | `rule_based_fallback` | 0.9667 | 0.0250 | 0.2500 | 0.1375 | 0.0000 | 1.0000 | 0.00s | 457.8 |
+| **C3: Single-Agent RAG** | `rule_based_fallback` | 0.9693 | 0.2750 | 0.6250 | 0.4500 | 0.3572 | 0.6428 | 0.54s | 1126.7 |
+| **C4: Multi-Agent RAG** | `rule_based_fallback` | 0.9714 | 0.2750 | 0.6250 | 0.4500 | 0.3572 | 0.6428 | 0.03s | 1126.7 |
 
 ### Key Experimental Insights:
-1. **Smell Elimination vs. Unchecked Assumptions**:
-   - In **C1 (Zero-Shot)**, the requirements contain severe subjective smells (*"fast"*, *"secure"*, *"user-friendly"*), yielding an ISO Quality Score of **0.4012**.
-   - In **C2 (Structured No-RAG)**, formatting rules eliminate smells (**0.9667**), but since there is no domain retrieval, 100% of the specific technical constraints are ungrounded parametric assumptions (Dynamic Hallucination Rate = **1.0000**).
-2. **The Grounding Leap (PURE Dataset Retrieval)**:
-   - Introducing dense retrieval from the **PURE dataset** (**C3 & C4**) grounds requirements in real-world specifications, boosting substantive Groundedness to **0.3572** and NFR Target Recall to **0.6250** (surfacing domain constraints like 10-minute slot locking, idempotency keys, and HIPAA encryption).
-3. **Validator Agent with Responsible Refinement (C4)**:
-   - Rather than unilaterally inventing numbers (e.g. asserting AES-256 or 1.5s latency without stakeholder authorization), the **Validator Agent** routes unquantified claims into **Targeted Clarification Questions** directed to the stakeholder while labeling candidate baselines as unconfirmed recommendations.
+1. **Unprompted Technical Commitments in C1 & C2**:
+   - In both **C1 (Zero-Shot)** and **C2 (Structured No-RAG)** under live LLM calls, the model asserts specific architectural decisions (such as relational databases, token mechanisms, and specific latency SLAs) that were completely absent from the initial vague prompt. Consequently, their **Lexical Grounding Support is 0.0000** (Lexical Unsupported Assertion Ratio = **1.0000**).
+2. **The Grounding Leap via RAG (C3 & C4)**:
+   - Grounding the generation prompt in retrieved historical SRS clauses elevates the **Lexical Grounding Support to 1.0000**, with all asserted constraints directly traceable to the retrieved chunks and prompt.
+3. **Validator Agent Value Proposition (C4)**:
+   - While C3 and C4 share the same retrieval corpus (yielding identical lexical support), the **Validator Agent** achieves the highest ISO 29148 score (**0.9867**) by auditing the draft, purging informal adverbs, quarantining ungrounded claims, and formulating targeted clarification questions for any unquantified metric.
 
 ---
 

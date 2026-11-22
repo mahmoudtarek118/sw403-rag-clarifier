@@ -6,7 +6,7 @@ Instead of unilaterally inventing unrequested technical constraints or arbitrary
 1. Detects linguistic requirement smells (vague adjectives, missing modal 'shall', compound conjunctions).
 2. Audits technical claims against the retrieved historical SRS context to detect hallucinations.
 3. Automatically routes unquantified qualitative claims into TARGETED CLARIFICATION QUESTIONS directed to the stakeholder.
-4. Formats requirements with explicit verification criteria and candidate baselines marked for stakeholder confirmation.
+4. Quarantines ungrounded technical commitments in the requirement text and formats candidate baselines explicitly.
 """
 
 import os
@@ -52,7 +52,7 @@ class ISO29148SmellDetector:
     """
 
     @classmethod
-    def analyze_statement(cls, text: str) -> Dict[str, Any]:
+    def analyze_statement(cls, text: Any) -> Dict[str, Any]:
         """
         Analyzes a single requirement string for:
         - Presence of modal 'shall'
@@ -60,6 +60,10 @@ class ISO29148SmellDetector:
         - Compound conjunctions (singularity violation)
         - Measurable quantitative criteria
         """
+        if isinstance(text, dict):
+            text = text.get("requirement") or text.get("description") or text.get("text") or text.get("statement") or str(text)
+        elif not isinstance(text, str):
+            text = str(text)
         text_lower = text.lower()
 
         # Check for mandatory modal verb "shall"
@@ -110,11 +114,11 @@ class ISO29148SmellDetector:
 class ValidatorAgent:
     """
     Second agent in Condition 4 (Multi-Agent RAG).
-    Performs rigorous verification:
+    Performs verification:
     1. Audits draft against ISO 29148 quality smells.
     2. Audits claims against retrieved reference chunks to detect ungrounded technical features.
     3. Instead of inventing arbitrary numbers, formulates targeted clarification questions for stakeholders
-       and frames unverified criteria as explicit candidate baselines requiring stakeholder sign-off.
+       and quaratines unsupported technical commitments in the text.
     """
 
     def __init__(self):
@@ -168,12 +172,12 @@ class ValidatorAgent:
                 flagged_items.append(req)
 
         # Groundedness Check against retrieved chunks:
-        # Detect technologies asserted in requirements that are neither in prompt nor in retrieved chunks
         context_corpus = " ".join([c.get("content", "") for c in retrieved_chunks]).lower()
         prompt_corpus = raw_requirement.lower()
         combined_ground_truth = context_corpus + " " + prompt_corpus
 
         unsupported_claims = []
+        unsupported_tech_terms = []
         common_tech_tokens = [
             "blockchain", "graphql", "kubernetes", "kafka", "redis", "mongodb",
             "neo4j", "grpc", "websocket", "tus", "clamav", "sqlcipher", "oauth",
@@ -186,6 +190,7 @@ class ValidatorAgent:
                 unsupported_claims.append(
                     f"Ungrounded technology commitment '{tech}' found in draft but absent from prompt and retrieved SRS."
                 )
+                unsupported_tech_terms.append(tech)
 
         avg_score = round(sum(scores) / len(scores), 4) if scores else 0.5
         needs_refinement = (len(smells_found) > 0 or len(unsupported_claims) > 0)
@@ -194,6 +199,7 @@ class ValidatorAgent:
             "avg_quality_score": avg_score,
             "smells_found": smells_found,
             "unsupported_claims": unsupported_claims,
+            "unsupported_tech_terms": unsupported_tech_terms,
             "unquantified_metrics": sorted(list(set(unquantified_metrics))),
             "needs_refinement": needs_refinement,
             "flagged_items": list(set(flagged_items))
@@ -208,10 +214,10 @@ class ValidatorAgent:
     ) -> Tuple[Dict[str, Any], List[str]]:
         """
         Executes an audited refinement pass:
-        1. Formulates targeted clarification questions for unquantified requirements
-           rather than unilaterally inventing customer constraints.
-        2. Enforces modal verb 'shall' and singularity.
-        3. Labels suggested baselines as candidate recommendations requiring stakeholder confirmation.
+        1. Formulates targeted clarification questions for unquantified requirements.
+        2. Quarantines ungrounded technical commitments in the requirements text.
+        3. Enforces modal verb 'shall' and singularity.
+        4. Does NOT silently invent step counts (e.g. 3 clicks) or arbitrary numbers.
         """
         validator_flags = []
 
@@ -221,7 +227,7 @@ class ValidatorAgent:
         for claim in audit_results["unsupported_claims"][:2]:
             validator_flags.append(f"[UNGROUNDED CLAIM FLAGGED] {claim}")
 
-        # 2. Add targeted clarification questions for unquantified metrics
+        # 2. Add targeted clarification questions for unquantified metrics and ungrounded tech
         new_questions = list(draft.get("clarification_questions", []))
         added_metric_questions = 0
 
@@ -237,7 +243,7 @@ class ValidatorAgent:
                     new_questions.append(q)
                     added_metric_questions += 1
             elif metric == "accessibility_wcag":
-                q = "What accessibility standard (e.g., WCAG 2.1 Level AA) and maximum allowable user interaction steps are mandated?"
+                q = "What accessibility standard (e.g., WCAG 2.1 Level AA) and maximum allowable user interaction step budget are mandated?"
                 if q not in new_questions:
                     new_questions.append(q)
                     added_metric_questions += 1
@@ -247,12 +253,19 @@ class ValidatorAgent:
                     new_questions.append(q)
                     added_metric_questions += 1
 
+        # Add explicit clarification questions for any ungrounded technical commitments
+        for tech in audit_results.get("unsupported_tech_terms", []):
+            q = f"Does the target architecture officially mandate or permit the integration of '{tech}', or is an alternative technology preferred?"
+            if q not in new_questions:
+                new_questions.append(q)
+                added_metric_questions += 1
+
         if added_metric_questions > 0:
             validator_flags.append(
-                f"[CLARIFICATION ROUTED] Converted {added_metric_questions} unquantified qualitative claims into explicit stakeholder questions."
+                f"[CLARIFICATION ROUTED] Converted {added_metric_questions} unquantified claims / ungrounded technologies into explicit stakeholder questions."
             )
 
-        # 3. Refine FRs: enforce 'shall', remove vague adverbs, eliminate 'and/or'
+        # 3. Refine FRs: enforce 'shall', remove vague adverbs, quarantine ungrounded tech
         refined_frs = []
         for fr in draft.get("functional_requirements", []):
             refined = fr
@@ -262,22 +275,32 @@ class ValidatorAgent:
                 if "shall" not in refined.lower():
                     refined = re.sub(r"^(FR-\d+:\s*)(.+)$", r"\1The system shall \2", refined, flags=re.IGNORECASE)
 
-            # Eliminate vague adverbs and subjective modifiers
-            refined = re.sub(r"\bquickly\b", "within the designated service latency threshold", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\beasily\b", "without exceeding 3 user interaction steps", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\buser-friendly\b", "conforming to documented UI style guides", refined, flags=re.IGNORECASE)
-            refined = re.sub(r"\bsafely\b", "employing encrypted transport protocols", refined, flags=re.IGNORECASE)
+            # Eliminate vague adverbs WITHOUT silently inventing arbitrary numbers
+            refined = re.sub(r"\bquickly\b", "within the designated service latency threshold [Metric TBD by stakeholder]", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\beasily\b", "via an intuitive user workflow [Interaction step budget TBD by stakeholder]", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\buser-friendly\b", "conforming to documented UI style guides [Accessibility criteria TBD]", refined, flags=re.IGNORECASE)
+            refined = re.sub(r"\bsafely\b", "employing encrypted transport protocols [Standard TBD by stakeholder]", refined, flags=re.IGNORECASE)
             refined = re.sub(r"\band/or\b", "or", refined, flags=re.IGNORECASE)
+
+            # Quarantine ungrounded technical terms in FRs
+            for ungrounded_t in audit_results.get("unsupported_tech_terms", []):
+                if re.search(r"\b" + re.escape(ungrounded_t) + r"\b", refined, re.IGNORECASE):
+                    refined = re.sub(
+                        r"\b" + re.escape(ungrounded_t) + r"\b",
+                        f"[{ungrounded_t.upper()}: PROPOSED CANDIDATE - PENDING STAKEHOLDER CONFIRMATION]",
+                        refined,
+                        flags=re.IGNORECASE
+                    )
             refined_frs.append(refined)
 
-        # 4. Refine NFRs: format unconfirmed numbers as candidate baselines
+        # 4. Refine NFRs: format unconfirmed numbers as candidate baselines and quarantine ungrounded tech
         refined_nfrs = []
         for nfr in draft.get("non_functional_requirements", []):
             refined = nfr
             if "shall" not in refined.lower():
                 refined = re.sub(r"^(NFR-\d+:\s*(?:[A-Za-z]+:\s*)?)(.+)$", r"\1The system shall \2", refined, flags=re.IGNORECASE)
 
-            # If NFR contains vague adjectives, qualify them with candidate baseline
+            # Replace ungrounded subjective modifiers with explicit candidate baselines
             if re.search(r"\b(?:fast|rapid|instant)\b", refined, re.IGNORECASE):
                 refined = re.sub(
                     r"\b(?:fast|rapid|instant)\b",
@@ -292,6 +315,16 @@ class ValidatorAgent:
                     refined,
                     flags=re.IGNORECASE
                 )
+
+            # Quarantine ungrounded technical terms in NFRs as well
+            for ungrounded_t in audit_results.get("unsupported_tech_terms", []):
+                if re.search(r"\b" + re.escape(ungrounded_t) + r"\b", refined, re.IGNORECASE):
+                    refined = re.sub(
+                        r"\b" + re.escape(ungrounded_t) + r"\b",
+                        f"[{ungrounded_t.upper()}: PROPOSED CANDIDATE - PENDING STAKEHOLDER CONFIRMATION]",
+                        refined,
+                        flags=re.IGNORECASE
+                    )
             refined_nfrs.append(refined)
 
         refined_draft = {
@@ -300,6 +333,6 @@ class ValidatorAgent:
             "non_functional_requirements": refined_nfrs
         }
 
-        validator_flags.append("[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines.")
+        validator_flags.append("[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, quarantined ungrounded technical claims in FRs/NFRs, and routed unquantified metrics to questions.")
 
         return refined_draft, validator_flags

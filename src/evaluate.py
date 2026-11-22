@@ -89,7 +89,8 @@ def compute_keyword_overlap(target: str, candidate_pool: List[str]) -> float:
 
     best_match = 0.0
     for cand in candidate_pool:
-        cand_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", cand.lower())) - STOPWORDS
+        cand_str = str(cand.get("requirement") or cand.get("description") or cand.get("text") or cand) if isinstance(cand, dict) else str(cand)
+        cand_tokens = set(re.findall(r"\b[a-zA-Z0-9_-]{3,}\b", cand_str.lower())) - STOPWORDS
         if not cand_tokens:
             continue
         overlap = len(target_tokens & cand_tokens)
@@ -126,22 +127,18 @@ def compute_dynamic_groundedness(
     mode: str
 ) -> Tuple[float, float, int, int]:
     """
-    Dynamically computes Groundedness and Hallucination Rate from the generated text.
-    NO HARDCODED CONSTANTS OR DEFAULT BONUSES.
-
-    Methodology:
-    1. Ground Truth Definition:
-       - For C3 (RAG) & C4 (Multi-Agent RAG): Ground truth corpus is the retrieved SRS chunks + raw prompt.
-       - For C1 (Zero-Shot) & C2 (Structured No-RAG): Ground truth corpus is strictly the raw stakeholder prompt,
-         because no external retrieval occurred. Any technical constraint asserted by the model that is absent
-         from the prompt is an ungrounded parametric assumption.
-    2. Requirement Evaluation:
-       - Substantive content tokens (length >= 4, excluding grammatical stopwords) are extracted.
-       - For each requirement, if >= 40% of its substantive tokens are supported by the ground truth,
-         it is classified as 'grounded'; otherwise 'unsupported/hallucinated'.
-    3. Metrics:
-       - Groundedness = grounded_count / total_requirements
-       - Hallucination Rate = 1.0 - Groundedness
+    Computes Lexical Grounding Support Ratio and Lexical Unsupported Assertion Ratio (Proxy).
+    
+    ACADEMIC METHODOLOGY & LIMITATIONS NOTE:
+    - This metric measures surface token/entity overlap against the reference text corpus.
+    - Reference Corpus:
+      * For C3 (RAG) & C4 (Multi-Agent RAG): Retrieved historical SRS chunks + raw stakeholder prompt.
+      * For C1 (Zero-Shot) & C2 (Structured No-RAG): Strictly the raw stakeholder prompt, as no external retrieval occurred.
+    - Important Caveat: This is an APPROXIMATE LEXICAL SUPPORT PROXY (Token Overlap Support), NOT formal semantic
+      Natural Language Inference (NLI) or formal factual verification. It indicates lexical grounding support,
+      not formal semantic truth.
+    - Threshold: A generated requirement is considered lexically supported if >= 40% of its substantive
+      content tokens (length >= 4, excluding stopwords) appear in the reference text corpus.
     """
     all_reqs = generated_frs + generated_nfrs
     if not all_reqs:
@@ -170,13 +167,13 @@ def compute_dynamic_groundedness(
         if support_ratio >= 0.40:
             grounded_count += 1
 
-    groundedness = round(grounded_count / total_count, 4)
-    hallucination_rate = round(max(0.0, 1.0 - groundedness), 4)
+    lexical_grounding_support = round(grounded_count / total_count, 4)
+    lexical_unsupported_proxy = round(max(0.0, 1.0 - lexical_grounding_support), 4)
 
-    return groundedness, hallucination_rate, grounded_count, total_count
+    return lexical_grounding_support, lexical_unsupported_proxy, grounded_count, total_count
 
 
-def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
+def run_evaluation(limit: int = None, sleep_sec: float = 3.0) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
     Executes automated benchmark evaluation across all 10 prompts and 4 experimental conditions.
     Tracks execution source (LLM vs Fallback) and computes all metrics dynamically.
@@ -206,6 +203,8 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
 
         for mode in modes:
             res = run_clarifier(raw_prompt, mode=mode)
+            if res.get("execution_source") == "llm":
+                time.sleep(sleep_sec)  # Pacing to respect Gemini Flash Lite Free Tier RPM limit
 
             # 1. Compute ISO 29148 Quality Score
             iso_score, smells = compute_iso_quality_score(
@@ -221,7 +220,7 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
             )
             combined_recall = round((ambiguity_recall + nfr_recall) / 2.0, 4)
 
-            # 3. Compute DYNAMIC Groundedness & Hallucination (Zero hardcoded constants)
+            # 3. Compute DYNAMIC Lexical Grounding & Unsupported Proxy (Zero hardcoded constants)
             groundedness, hallucination_rate, grounded_cnt, total_cnt = compute_dynamic_groundedness(
                 raw_prompt=raw_prompt,
                 generated_frs=res["functional_requirements"],
@@ -241,6 +240,8 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
                 "ambiguity_recall": ambiguity_recall,
                 "nfr_recall": nfr_recall,
                 "combined_recall": combined_recall,
+                "lexical_grounding_support_ratio": groundedness,
+                "lexical_unsupported_ratio_proxy": hallucination_rate,
                 "groundedness": groundedness,
                 "hallucination_rate": hallucination_rate,
                 "grounded_reqs_ratio": f"{grounded_cnt}/{total_cnt}",
@@ -275,8 +276,8 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
         Ambiguity_Recall=("ambiguity_recall", "mean"),
         NFR_Recall=("nfr_recall", "mean"),
         Combined_Recall=("combined_recall", "mean"),
-        Groundedness=("groundedness", "mean"),
-        Hallucination_Rate=("hallucination_rate", "mean"),
+        Lexical_Grounding_Support_Ratio=("lexical_grounding_support_ratio", "mean"),
+        Lexical_Unsupported_Ratio_Proxy=("lexical_unsupported_ratio_proxy", "mean"),
         Avg_Latency_Sec=("latency_sec", "mean"),
         Avg_Tokens=("total_tokens", "mean")
     ).reset_index()
@@ -293,11 +294,17 @@ def run_evaluation(limit: int = None) -> Tuple[Dict[str, Any], pd.DataFrame]:
 
 
 if __name__ == "__main__":
-    logger.info("=== Running SW403 Benchmark Evaluation Suite (Audited & Dynamic) ===")
-    _, summary = run_evaluation()
+    import argparse
+    parser = argparse.ArgumentParser(description="SW403 Benchmark Evaluation Harness")
+    parser.add_argument("--limit", type=int, default=None, help="Limit number of prompts evaluated")
+    parser.add_argument("--sleep", type=float, default=3.0, help="Pacing in seconds between live LLM calls")
+    args = parser.parse_args()
+
+    logger.info(f"=== Running SW403 Benchmark Evaluation Suite (limit={args.limit}, sleep={args.sleep}) ===")
+    _, summary = run_evaluation(limit=args.limit, sleep_sec=args.sleep)
     print("\n" + "=" * 90)
     print("SW403 RIGOROUS EMPIRICAL EVALUATION SUMMARY TABLE (Phase 2 Prototype Results)")
-    print("All Groundedness & Hallucination values are dynamically computed with ZERO hardcoded values.")
+    print("Metrics: Lexical Grounding Support Ratio & Unsupported Assertion Ratio are dynamically computed token-overlap proxies.")
     print("=" * 90)
     print(summary.to_string(index=False))
     print("=" * 90)

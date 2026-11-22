@@ -3,83 +3,96 @@
     "prompt_id": "P01",
     "domain": "Healthcare",
     "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "rate_limit_429",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.425,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.5,
-    "hallucination_rate": 0.5,
-    "grounded_reqs_ratio": "2/4",
-    "latency_sec": 0.615,
-    "total_tokens": 231,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "I want a fast and secure appointment booking page where patients can book doctors easily.",
-    "clarification_questions": [
-      "What colors should the booking page use?",
-      "Do you want a mobile app or just a website?",
-      "Should doctors have nice profile pictures?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should allow patients to book appointments quickly and easily.",
-      "FR-02: The app will send confirmation emails fast after booking."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The website must be fast and secure.",
-      "NFR-02: The user interface should be very user-friendly and intuitive."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should allow patients to book ap...",
-      "Vague words ['easily', 'quickly']: FR-01: The system should allow patients to book ap...",
-      "Missing 'shall': FR-02: The app will send confirmation emails fast ...",
-      "Vague words ['fast']: FR-02: The app will send confirmation emails fast ...",
-      "Missing 'shall': NFR-01: The website must be fast and secure....",
-      "Vague words ['fast', 'secure']: NFR-01: The website must be fast and secure....",
-      "Missing 'shall': NFR-02: The user interface should be very user-fri...",
-      "Vague words ['user-friendly']: NFR-02: The user interface should be very user-fri..."
-    ]
-  },
-  {
-    "prompt_id": "P01",
-    "domain": "Healthcare",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.92,
+    "ambiguity_recall": 0.5,
     "nfr_recall": 0.75,
-    "combined_recall": 0.375,
+    "combined_recall": 0.625,
+    "lexical_grounding_support_ratio": 0.0,
+    "lexical_unsupported_ratio_proxy": 1.0,
     "groundedness": 0.0,
     "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 455,
+    "grounded_reqs_ratio": "0/10",
+    "latency_sec": 2.806,
+    "total_tokens": 532,
     "smells_count": 0,
     "retrieved_count": 0,
     "validator_flags_count": 1,
     "raw_requirement": "I want a fast and secure appointment booking page where patients can book doctors easily.",
     "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
+      "What specific user details (e.g., name, contact info, insurance, medical history) are required during the booking process?",
+      "Should the system integrate with existing third-party calendars (like Google Calendar, Outlook) or electronic health record (EHR) systems?",
+      "What defines 'fast' in terms of page load time or booking completion time?",
+      "Are there specific regulatory compliance standards (such as HIPAA or GDPR) that the system must adhere to for security and privacy?",
+      "What payment methods, if any, should be supported for booking deposits or consultation fees?"
     ],
     "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
+      "The system shall allow patients to search for doctors by specialty, availability, and location.",
+      "The system shall display real-time doctor\n availability slots and prevent double-booking.",
+      "The system shall allow patients to select a time slot and confirm an appointment.",
+      "The system shall send automated confirmation notifications (via email or SMS) to patients and doctors upon successful booking.",
+      "The system shall provide a patient dashboard to view, reschedule, or cancel upcoming appointments."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
+      "The appointment booking page shall load within 2 seconds under normal network conditions.",
+      "All data in transit shall be encrypted using TLS 1.3, and data at rest shall be encrypted using AES-256.",
+      "The system shall comply with relevant healthcare data privacy regulations (e.g., HIPAA).",
+      "The system shall support a minimum of 500 concurrent users without performance degradation.",
+      "The system shall maintain an uptime availability of 99.9%."
+    ],
+    "validator_flags": [
+      "[ZERO SHOT] Baseline generation without templates or retrieval."
+    ],
+    "smells_detected": []
+  },
+  {
+    "prompt_id": "P01",
+    "domain": "Healthcare",
+    "mode": "structured_no_rag",
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.9733,
+    "ambiguity_recall": 0.5,
+    "nfr_recall": 0.75,
+    "combined_recall": 0.625,
+    "lexical_grounding_support_ratio": 0.0,
+    "lexical_unsupported_ratio_proxy": 1.0,
+    "groundedness": 0.0,
+    "hallucination_rate": 1.0,
+    "grounded_reqs_ratio": "0/15",
+    "latency_sec": 2.076,
+    "total_tokens": 788,
+    "smells_count": 0,
+    "retrieved_count": 0,
+    "validator_flags_count": 1,
+    "raw_requirement": "I want a fast and secure appointment booking page where patients can book doctors easily.",
+    "clarification_questions": [
+      "What is the maximum acceptable page load time under peak concurrent user load?",
+      "Which specific encryption standards (e.g., TLS 1.3, AES-256) are required for data in transit and at rest to ensure compliance?",
+      "What authentication mechanisms (e.g., MFA, OAuth 2.0) are required for patient identity verification prior to booking?",
+      "What is the maximum allowable number of clicks or distinct input steps required for a patient to complete a standard appointment booking?"
+    ],
+    "functional_requirements": [
+      "The system shall provide a user interface component allowing patients to select a desired medical specialty.",
+      "The system shall display a list of available physicians matching the selected medical specialty.",
+      "The system shall display the real-time calendar availability for each listed physician.",
+      "The system shall allow patients to select a specific available date and time slot for an appointment.",
+      "The system shall capture the patient's full legal name during the booking process.",
+      "The system shall capture the patient's valid contact phone number during the booking process.",
+      "The system shall capture the patient's valid email address during the booking process.",
+      "The system shall store the submitted appointment details in the primary database upon patient confirmation.",
+      "The system shall generate a unique confirmation identifier upon successful creation of an appointment.",
+      "The system shall transmit a booking confirmation email to the patient's registered email address within 30 seconds of appointment creation."
+    ],
+    "non_functional_requirements": [
+      "The appointment booking web page shall render completely in less than 1.5 seconds under a baseline network latency of 50 milliseconds.",
+      "The system shall encrypt all patient health information in transit using Transport Layer Security version 1.3.",
+      "The system shall encrypt all stored patient health information at rest using Advanced Encryption Standard with a 256-bit key length.",
+      "The system shall support a minimum of 500 concurrent patient booking sessions without degradation of response time metrics.",
+      "The system user interface shall comply with Web Content Accessibility Guidelines version 2.1 Level AA standards for all interactive elements."
     ],
     "validator_flags": [
       "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
@@ -90,38 +103,36 @@
     "prompt_id": "P01",
     "domain": "Healthcare",
     "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.75,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.875,
-    "groundedness": 0.7143,
-    "hallucination_rate": 0.2857,
-    "grounded_reqs_ratio": "5/7",
-    "latency_sec": 5.105,
-    "total_tokens": 1166,
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.96,
+    "ambiguity_recall": 0.0,
+    "nfr_recall": 0.5,
+    "combined_recall": 0.25,
+    "lexical_grounding_support_ratio": 1.0,
+    "lexical_unsupported_ratio_proxy": 0.0,
+    "groundedness": 1.0,
+    "hallucination_rate": 0.0,
+    "grounded_reqs_ratio": "5/5",
+    "latency_sec": 5.636,
+    "total_tokens": 1084,
     "smells_count": 0,
     "retrieved_count": 5,
     "validator_flags_count": 1,
     "raw_requirement": "I want a fast and secure appointment booking page where patients can book doctors easily.",
     "clarification_questions": [
-      "1. What is the slot-locking duration (e.g. 10 minutes) to prevent concurrent double-booking during checkout?",
-      "2. What is the advance notice deadline for penalty-free appointment rescheduling or cancellation?",
-      "3. Does patient identity verification require Multi-Factor Authentication (MFA) prior to accessing ePHI?",
-      "4. What calendar integration format is mandated (iCalendar .ics vs Google Calendar API)?"
+      "What specific encryption standards (e.g., AES-256, TLS 1.3) must be enforced for protecting patient health information during data transmission and storage?",
+      "What authentication mechanism or identity verification standard (e.g., OAuth 2.0, Multi-Factor Authentication) shall be implemented for patients accessing the booking page?"
     ],
     "functional_requirements": [
-      "FR-01: When a verified patient selects an available doctor time slot, the Scheduling Engine shall lock the time slot for 10 minutes to prevent concurrent reservation conflicts.",
-      "FR-02: In the event of concurrent booking attempts for an identical time slot, the system shall assign the slot to the first committed database transaction and present alternative availability to other callers.",
-      "FR-03: The system shall allow registered patients to reschedule or cancel appointments up to 24 hours prior to the scheduled start time without financial penalty."
+      "When a verified patient selects an available physician time slot, the Scheduling Engine shall lock the slot for exactly 10 minutes to prevent double-booking while checkout is completed.",
+      "If two or more patients attempt to book the identical calendar slot concurrently, the system shall assign the slot to the first request received by the database transaction log and display an alternative slot picker to subsequent callers.",
+      "The system shall allow patients to cancel or reschedule an appointment up to 24 hours prior to the scheduled start time without administrative fee penalty."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The appointment booking page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on 4G connections (grounded in srs_repo).",
-      "NFR-02: Security: All patient scheduling records and personal health information shall be encrypted using AES-256 at rest and TLS 1.3 in transit in compliance with HIPAA 45 CFR Part 164.",
-      "NFR-03: Availability: The patient booking portal shall maintain a minimum availability of 99.9% uptime over any 30-day rolling window.",
-      "NFR-04: Usability: The booking interface shall conform to W3C Web Content Accessibility Guidelines (WCAG) 2.1 Level AA."
+      "The appointment search and slot selection page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on standard 4G mobile networks.",
+      "The booking portal shall maintain a minimum service availability of 99.9% uptime measured over every 30-day rolling calendar period."
     ],
     "validator_flags": [
       "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
@@ -132,43 +143,40 @@
     "prompt_id": "P01",
     "domain": "Healthcare",
     "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.75,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.875,
-    "groundedness": 0.7143,
-    "hallucination_rate": 0.2857,
-    "grounded_reqs_ratio": "5/7",
-    "latency_sec": 0.026,
-    "total_tokens": 1166,
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.96,
+    "ambiguity_recall": 0.25,
+    "nfr_recall": 0.5,
+    "combined_recall": 0.375,
+    "lexical_grounding_support_ratio": 1.0,
+    "lexical_unsupported_ratio_proxy": 0.0,
+    "groundedness": 1.0,
+    "hallucination_rate": 0.0,
+    "grounded_reqs_ratio": "5/5",
+    "latency_sec": 2.706,
+    "total_tokens": 1077,
     "smells_count": 0,
     "retrieved_count": 5,
-    "validator_flags_count": 3,
+    "validator_flags_count": 2,
     "raw_requirement": "I want a fast and secure appointment booking page where patients can book doctors easily.",
     "clarification_questions": [
-      "1. What is the slot-locking duration (e.g. 10 minutes) to prevent concurrent double-booking during checkout?",
-      "2. What is the advance notice deadline for penalty-free appointment rescheduling or cancellation?",
-      "3. Does patient identity verification require Multi-Factor Authentication (MFA) prior to accessing ePHI?",
-      "4. What calendar integration format is mandated (iCalendar .ics vs Google Calendar API)?"
+      "What specific encryption standards (e.g., TLS 1.3, AES-256) shall be enforced for data in transit and at rest to satisfy regulatory compliance such as HIPAA?",
+      "What specific multi-factor authentication (MFA) protocols shall be implemented for patient identity verification during the booking process?"
     ],
     "functional_requirements": [
-      "FR-01: When a verified patient selects an available doctor time slot, the Scheduling Engine shall lock the time slot for 10 minutes to prevent concurrent reservation conflicts.",
-      "FR-02: In the event of concurrent booking attempts for an identical time slot, the system shall assign the slot to the first committed database transaction and present alternative availability to other callers.",
-      "FR-03: The system shall allow registered patients to reschedule or cancel appointments up to 24 hours prior to the scheduled start time without financial penalty."
+      "When a verified patient selects an available physician time slot, the Scheduling Engine shall lock the slot for exactly 10 minutes to prevent double-booking while checkout is completed.",
+      "If two or more patients attempt to book the identical calendar slot concurrently, the system shall assign the slot to the first request received by the database transaction log and display an alternative slot picker to subsequent callers.",
+      "The system shall allow patients to cancel or reschedule an appointment up to 24 hours prior to the scheduled start time without administrative fee penalty."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The appointment booking page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on 4G connections (grounded in srs_repo).",
-      "NFR-02: Security: All patient scheduling records and personal health information shall be encrypted using AES-256 at rest and TLS 1.3 in transit in compliance with HIPAA 45 CFR Part 164.",
-      "NFR-03: Availability: The patient booking portal shall maintain a minimum availability of 99.9% uptime over any 30-day rolling window.",
-      "NFR-04: Usability: The booking interface shall conform to W3C Web Content Accessibility Guidelines (WCAG) 2.1 Level AA."
+      "The appointment search and slot selection page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on standard 4G mobile networks.",
+      "The booking portal shall maintain a minimum service availability of 99.9% uptime measured over every 30-day rolling calendar period."
     ],
     "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'hipaa' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
+      "[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.",
+      "[GROUNDEDNESS] Verified against 5 retrieved SRS clauses."
     ],
     "smells_detected": []
   },
@@ -177,16 +185,18 @@
     "domain": "FinTech / E-Commerce",
     "mode": "zero_shot",
     "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
+    "fallback_reason": "offline_mode",
     "model_used": "domain_knowledge_generator",
     "iso_quality_score": 0.45,
     "ambiguity_recall": 0.0,
     "nfr_recall": 0.0,
     "combined_recall": 0.0,
+    "lexical_grounding_support_ratio": 0.25,
+    "lexical_unsupported_ratio_proxy": 0.75,
     "groundedness": 0.25,
     "hallucination_rate": 0.75,
     "grounded_reqs_ratio": "1/4",
-    "latency_sec": 0.0,
+    "latency_sec": 2.1,
     "total_tokens": 217,
     "smells_count": 8,
     "retrieved_count": 0,
@@ -222,36 +232,42 @@
     "prompt_id": "P02",
     "domain": "FinTech / E-Commerce",
     "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.9778,
+    "ambiguity_recall": 0.25,
+    "nfr_recall": 0.0,
     "combined_recall": 0.125,
+    "lexical_grounding_support_ratio": 0.0,
+    "lexical_unsupported_ratio_proxy": 1.0,
     "groundedness": 0.0,
     "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 459,
+    "grounded_reqs_ratio": "0/9",
+    "latency_sec": 1.444,
+    "total_tokens": 605,
     "smells_count": 0,
     "retrieved_count": 0,
     "validator_flags_count": 1,
     "raw_requirement": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
     "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
+      "What is the maximum acceptable duration in milliseconds for the complete checkout and payment authorization process?",
+      "What specific cryptographic standards and payment card industry (PCI-DSS) compliance levels are required for processing card transactions?",
+      "Which external payment gateway or hardware card reader APIs must the system integrate with?",
+      "What exact data fields and formatting standards must be included on the generated receipt?"
     ],
     "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
+      "The system shall capture credit card data via the integrated hardware terminal.",
+      "The system shall transmit payment authorization requests to the designated financial clearinghouse.",
+      "The system shall receive payment authorization responses from the designated financial clearinghouse.",
+      "The system shall generate a digital receipt containing the transaction timestamp upon successful payment authorization.",
+      "The system shall transmit the digital receipt to the user's registered email address upon payment completion."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
+      "The system shall complete the entire payment authorization transaction within a duration of exactly 2000 milliseconds or less under nominal network conditions.",
+      "The system shall encrypt all stored cardholder data using the AES-256 encryption standard at rest.",
+      "The system shall encrypt all transmitted cardholder data using the TLS 1.3 protocol in transit.",
+      "The system shall achieve a platform availability metric of 99.99% uptime measured over each calendar month."
     ],
     "validator_flags": [
       "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
@@ -262,904 +278,221 @@
     "prompt_id": "P02",
     "domain": "FinTech / E-Commerce",
     "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
     "iso_quality_score": 1.0,
-    "ambiguity_recall": 0.75,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.875,
-    "groundedness": 0.5714,
-    "hallucination_rate": 0.4286,
-    "grounded_reqs_ratio": "4/7",
-    "latency_sec": 0.027,
-    "total_tokens": 1159,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
-    "clarification_questions": [
-      "1. Which payment gateway tokenization provider (e.g., Stripe, Adyen) will be integrated?",
-      "2. What is the maximum number of automated exponential backoff retries upon gateway timeout (HTTP 504)?",
-      "3. In what formats must receipts be compiled (digitally signed PDF, SMS, or email)?",
-      "4. What is the mandatory immutable audit log retention window (e.g., 7 years)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Checkout Service shall generate a unique cryptographic idempotency key (UUIDv4) for each transaction payload before transmission to the payment processor.",
-      "FR-02: When a payment gateway returns an HTTP 504 timeout, the transaction manager shall execute exponential backoff retries up to a maximum of 3 attempts.",
-      "FR-03: Upon transaction settlement, the Receipt Service shall compile a digitally signed PDF receipt and dispatch it to the customer within 2.0 seconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Security: The system shall maintain PCI-DSS Level 1 compliance and shall never store raw PAN or CVV numbers in persistent storage (grounded in srs_repo).",
-      "NFR-02: Performance: The payment authorization API shall return a definitive status within 1.8 seconds at the 95th percentile under peak loads.",
-      "NFR-03: Auditability: The system shall maintain an immutable append-only audit trail with SHA-256 cryptographic chaining for a retention period of 7 years.",
-      "NFR-04: Reliability: The payment subsystem shall provide exactly-once transaction processing semantics via idempotency validation."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P02",
-    "domain": "FinTech / E-Commerce",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 1.0,
-    "ambiguity_recall": 0.75,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.875,
-    "groundedness": 0.5714,
-    "hallucination_rate": 0.4286,
-    "grounded_reqs_ratio": "4/7",
-    "latency_sec": 0.025,
-    "total_tokens": 1159,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
-    "clarification_questions": [
-      "1. Which payment gateway tokenization provider (e.g., Stripe, Adyen) will be integrated?",
-      "2. What is the maximum number of automated exponential backoff retries upon gateway timeout (HTTP 504)?",
-      "3. In what formats must receipts be compiled (digitally signed PDF, SMS, or email)?",
-      "4. What is the mandatory immutable audit log retention window (e.g., 7 years)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Checkout Service shall generate a unique cryptographic idempotency key (UUIDv4) for each transaction payload before transmission to the payment processor.",
-      "FR-02: When a payment gateway returns an HTTP 504 timeout, the transaction manager shall execute exponential backoff retries up to a maximum of 3 attempts.",
-      "FR-03: Upon transaction settlement, the Receipt Service shall compile a digitally signed PDF receipt and dispatch it to the customer within 2.0 seconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Security: The system shall maintain PCI-DSS Level 1 compliance and shall never store raw PAN or CVV numbers in persistent storage (grounded in srs_repo).",
-      "NFR-02: Performance: The payment authorization API shall return a definitive status within 1.8 seconds at the 95th percentile under peak loads.",
-      "NFR-03: Auditability: The system shall maintain an immutable append-only audit trail with SHA-256 cryptographic chaining for a retention period of 7 years.",
-      "NFR-04: Reliability: The payment subsystem shall provide exactly-once transaction processing semantics via idempotency validation."
-    ],
-    "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'tus' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P03",
-    "domain": "Analytics / Operations",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
     "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 224,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P03",
-    "domain": "Analytics / Operations",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 457,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P03",
-    "domain": "Analytics / Operations",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 1.0,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.625,
-    "groundedness": 0.4286,
-    "hallucination_rate": 0.5714,
-    "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.029,
-    "total_tokens": 1159,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable telemetry delay from event occurrence to UI render (e.g. <= 800ms)?",
-      "2. What specific Role-Based Access Control (RBAC) tiers must be differentiated for dashboard viewers?",
-      "3. How long should 1-second high-resolution granular telemetry be retained prior to aggregation rollup?",
-      "4. What automated alert channels (e.g., PagerDuty, Slack webhooks) must be triggered on threshold breaches?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Telemetry Ingestion Engine shall establish bidirectional WebSocket connections (RFC 6455) to broadcast real-time metrics to active dashboard client sessions.",
-      "FR-02: The system shall enforce Role-Based Access Control (RBAC) categorizing viewers into SuperAdmin, OperationsManager, and Auditor tiers.",
-      "FR-03: When monitored operational metrics breach threshold limits, the Alerting Subsystem shall dispatch webhook notifications within 500 milliseconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Latency: The dashboard UI shall render operational metric updates with an end-to-end telemetry delay not exceeding 800 milliseconds (grounded in srs_repo).",
-      "NFR-02: Scalability: The telemetry broker shall support at least 2,000 concurrent administrative WebSocket connections without dropped messages.",
-      "NFR-03: Responsiveness: The dashboard interface shall dynamically adapt across viewports from 1280x720 up to 3840x2160 without layout distortion.",
-      "NFR-04: Resilience: Upon connection loss, the client shall execute exponential backoff reconnection with jitter (initial delay 1.0s, max delay 15s)."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P03",
-    "domain": "Analytics / Operations",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 1.0,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 1.0,
-    "combined_recall": 0.625,
-    "groundedness": 0.4286,
-    "hallucination_rate": 0.5714,
-    "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.024,
-    "total_tokens": 1159,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable telemetry delay from event occurrence to UI render (e.g. <= 800ms)?",
-      "2. What specific Role-Based Access Control (RBAC) tiers must be differentiated for dashboard viewers?",
-      "3. How long should 1-second high-resolution granular telemetry be retained prior to aggregation rollup?",
-      "4. What automated alert channels (e.g., PagerDuty, Slack webhooks) must be triggered on threshold breaches?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Telemetry Ingestion Engine shall establish bidirectional WebSocket connections (RFC 6455) to broadcast real-time metrics to active dashboard client sessions.",
-      "FR-02: The system shall enforce Role-Based Access Control (RBAC) categorizing viewers into SuperAdmin, OperationsManager, and Auditor tiers.",
-      "FR-03: When monitored operational metrics breach threshold limits, the Alerting Subsystem shall dispatch webhook notifications within 500 milliseconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Latency: The dashboard UI shall render operational metric updates with an end-to-end telemetry delay not exceeding 800 milliseconds (grounded in srs_repo).",
-      "NFR-02: Scalability: The telemetry broker shall support at least 2,000 concurrent administrative WebSocket connections without dropped messages.",
-      "NFR-03: Responsiveness: The dashboard interface shall dynamically adapt across viewports from 1280x720 up to 3840x2160 without layout distortion.",
-      "NFR-04: Resilience: Upon connection loss, the client shall execute exponential backoff reconnection with jitter (initial delay 1.0s, max delay 15s)."
-    ],
-    "validator_flags": [
-      "[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.",
-      "[GROUNDEDNESS] Verified against 5 retrieved SRS clauses."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P04",
-    "domain": "EdTech",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 224,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Students should be able to upload large homework files simply and get graded notifications fast.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P04",
-    "domain": "EdTech",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 457,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Students should be able to upload large homework files simply and get graded notifications fast.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P04",
-    "domain": "EdTech",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.375,
-    "groundedness": 0.5714,
-    "hallucination_rate": 0.4286,
-    "grounded_reqs_ratio": "4/7",
-    "latency_sec": 0.025,
-    "total_tokens": 1080,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "Students should be able to upload large homework files simply and get graded notifications fast.",
-    "clarification_questions": [
-      "1. What is the maximum allowed submission file size (e.g. 500MB) and supported MIME types?",
-      "2. Is an asynchronous anti-virus / malware scan required prior to persisting student submissions?",
-      "3. Should the upload pipeline support chunked/resumable transfer (e.g. Tus protocol) for unstable networks?",
-      "4. What grace period window (e.g., 15 minutes) is permitted past the strict assignment deadline?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Student Portal shall allow registered students to upload assignment submissions up to 500MB in PDF, DOCX, ZIP, and MP4 formats.",
-      "FR-02: Upon file upload receipt, the Ingestion Pipeline shall compute a SHA-256 checksum and dispatch the file to an asynchronous virus scanner.",
-      "FR-03: When an instructor publishes graded assessments, the Notification Gateway shall dispatch an in-app alert and email within 5.0 seconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Throughput: The upload ingestion cluster shall sustain a concurrent upload throughput of at least 1,000 simultaneous submissions (grounded in srs_repo).",
-      "NFR-02: Integrity: The storage engine shall guarantee 99.999999999% (11 9s) file durability and verify SHA-256 hashes before and after persistence.",
-      "NFR-03: Security: Student submission files shall be isolated via tenant-specific encryption keys and role-based access control.",
-      "NFR-04: Usability: The upload widget shall display real-time upload percentage, transfer speed, and estimated time remaining updated every second."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P04",
-    "domain": "EdTech",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.375,
-    "groundedness": 0.5714,
-    "hallucination_rate": 0.4286,
-    "grounded_reqs_ratio": "4/7",
-    "latency_sec": 0.025,
-    "total_tokens": 1080,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Students should be able to upload large homework files simply and get graded notifications fast.",
-    "clarification_questions": [
-      "1. What is the maximum allowed submission file size (e.g. 500MB) and supported MIME types?",
-      "2. Is an asynchronous anti-virus / malware scan required prior to persisting student submissions?",
-      "3. Should the upload pipeline support chunked/resumable transfer (e.g. Tus protocol) for unstable networks?",
-      "4. What grace period window (e.g., 15 minutes) is permitted past the strict assignment deadline?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Student Portal shall allow registered students to upload assignment submissions up to 500MB in PDF, DOCX, ZIP, and MP4 formats.",
-      "FR-02: Upon file upload receipt, the Ingestion Pipeline shall compute a SHA-256 checksum and dispatch the file to an asynchronous virus scanner.",
-      "FR-03: When an instructor publishes graded assessments, the Notification Gateway shall dispatch an in-app alert and email within 5.0 seconds."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Throughput: The upload ingestion cluster shall sustain a concurrent upload throughput of at least 1,000 simultaneous submissions (grounded in srs_repo).",
-      "NFR-02: Integrity: The storage engine shall guarantee 99.999999999% (11 9s) file durability and verify SHA-256 hashes before and after persistence.",
-      "NFR-03: Security: Student submission files shall be isolated via tenant-specific encryption keys and role-based access control.",
-      "NFR-04: Usability: The upload widget shall display real-time upload percentage, transfer speed, and estimated time remaining updated every second."
-    ],
-    "validator_flags": [
-      "[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.",
-      "[GROUNDEDNESS] Verified against 5 retrieved SRS clauses."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P05",
-    "domain": "Search / E-Commerce",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 223,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Add a smart search bar in our catalog that handles typos and shows relevant products instantly.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P05",
-    "domain": "Search / E-Commerce",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 456,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Add a smart search bar in our catalog that handles typos and shows relevant products instantly.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P05",
-    "domain": "Search / E-Commerce",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.25,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/7",
-    "latency_sec": 0.027,
-    "total_tokens": 1108,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "Add a smart search bar in our catalog that handles typos and shows relevant products instantly.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P05",
-    "domain": "Search / E-Commerce",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.25,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/7",
-    "latency_sec": 0.029,
-    "total_tokens": 1108,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Add a smart search bar in our catalog that handles typos and shows relevant products instantly.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P06",
-    "domain": "Mobile / Cloud",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 229,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "The mobile app needs seamless offline mode so users can save changes locally and sync automatically when back online.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P06",
-    "domain": "Mobile / Cloud",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 462,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "The mobile app needs seamless offline mode so users can save changes locally and sync automatically when back online.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P06",
-    "domain": "Mobile / Cloud",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9786,
-    "ambiguity_recall": 0.5,
     "nfr_recall": 0.75,
-    "combined_recall": 0.625,
-    "groundedness": 0.4286,
-    "hallucination_rate": 0.5714,
-    "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.032,
-    "total_tokens": 1113,
+    "combined_recall": 0.375,
+    "lexical_grounding_support_ratio": 1.0,
+    "lexical_unsupported_ratio_proxy": 0.0,
+    "groundedness": 1.0,
+    "hallucination_rate": 0.0,
+    "grounded_reqs_ratio": "5/5",
+    "latency_sec": 1.321,
+    "total_tokens": 1168,
+    "smells_count": 0,
+    "retrieved_count": 5,
+    "validator_flags_count": 1,
+    "raw_requirement": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
+    "clarification_questions": [
+      "What specific email delivery protocol (e.g., SMTP, SendGrid API) and bounce-handling retry mechanism shall be integrated for dispatching receipts?",
+      "Which cryptographic key management service (KMS) or hardware security module (HSM) shall be used for generating the digital signatures on the PDF receipts?",
+      "What specific third-party foreign exchange rate provider or API shall be queried to determine exchange rates at the exact timestamp of transaction authorization?"
+    ],
+    "functional_requirements": [
+      "Upon payment settlement confirmation, the Receipt Generation Service shall compile a digitally signed PDF receipt and dispatch it to the customer email address within 2.0 seconds.",
+      "The system shall record all currency transactions in the merchant base currency and the customer billed currency, storing exchange rates fixed at the timestamp of transaction authorization."
+    ],
+    "non_functional_requirements": [
+      "The Checkout Service shall comply with Payment Card Industry Data Security Standard (PCI-DSS) Level 1 requirements and shall never persist Primary Account Numbers (PAN) or CVV codes in application logs or databases.",
+      "The system shall maintain an immutable append-only audit trail of every authorization attempt, void, refund, and webhook event with SHA-256 cryptographic chaining for a retention period of 7 years.",
+      "The payment processing microservice shall achieve 99.99% monthly availability, tolerating automated failover across two redundant availability zones within 10 seconds."
+    ],
+    "validator_flags": [
+      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
+    ],
+    "smells_detected": []
+  },
+  {
+    "prompt_id": "P02",
+    "domain": "FinTech / E-Commerce",
+    "mode": "multi_agent_rag",
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 1.0,
+    "ambiguity_recall": 0.0,
+    "nfr_recall": 0.75,
+    "combined_recall": 0.375,
+    "lexical_grounding_support_ratio": 1.0,
+    "lexical_unsupported_ratio_proxy": 0.0,
+    "groundedness": 1.0,
+    "hallucination_rate": 0.0,
+    "grounded_reqs_ratio": "5/5",
+    "latency_sec": 1.25,
+    "total_tokens": 1160,
+    "smells_count": 0,
+    "retrieved_count": 5,
+    "validator_flags_count": 2,
+    "raw_requirement": "We need an instant checkout system that generates receipts quickly and handles card transactions safely.",
+    "clarification_questions": [
+      "What specific email delivery protocol (e.g., SMTP with TLS 1.3) and bounce-handling mechanism shall be integrated for receipt dispatch?",
+      "Which cryptographic hardware security module (HSM) or key management service shall be utilized for generating the digital signatures on the PDF receipts?",
+      "What is the maximum acceptable concurrent transaction load (TPS) that the checkout service shall sustain during peak traffic periods?"
+    ],
+    "functional_requirements": [
+      "Upon payment settlement confirmation, the Receipt Generation Service shall compile a digitally signed PDF receipt and dispatch it to the customer email address within 2.0 seconds.",
+      "The system shall record all currency transactions in the merchant base currency and the customer billed currency, storing exchange rates fixed at the timestamp of transaction authorization."
+    ],
+    "non_functional_requirements": [
+      "The Checkout Service shall comply with Payment Card Industry Data Security Standard (PCI-DSS) Level 1 requirements and shall never persist Primary Account Numbers (PAN) or CVV codes in application logs or databases.",
+      "The system shall maintain an immutable append-only audit trail of every authorization attempt, void, refund, and webhook event with SHA-256 cryptographic chaining for a retention period of 7 years.",
+      "The payment processing microservice shall achieve 99.99% monthly availability, tolerating automated failover across two redundant availability zones within 10 seconds."
+    ],
+    "validator_flags": [
+      "[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.",
+      "[GROUNDEDNESS] Verified against 5 retrieved SRS clauses."
+    ],
+    "smells_detected": []
+  },
+  {
+    "prompt_id": "P03",
+    "domain": "Analytics / Operations",
+    "mode": "zero_shot",
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.965,
+    "ambiguity_recall": 0.5,
+    "nfr_recall": 0.25,
+    "combined_recall": 0.375,
+    "lexical_grounding_support_ratio": 0.0,
+    "lexical_unsupported_ratio_proxy": 1.0,
+    "groundedness": 0.0,
+    "hallucination_rate": 1.0,
+    "grounded_reqs_ratio": "0/10",
+    "latency_sec": 4.685,
+    "total_tokens": 579,
     "smells_count": 1,
-    "retrieved_count": 5,
+    "retrieved_count": 0,
     "validator_flags_count": 1,
-    "raw_requirement": "The mobile app needs seamless offline mode so users can save changes locally and sync automatically when back online.",
+    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
     "clarification_questions": [
-      "1. What conflict resolution algorithm (Last-Write-Wins vs vector clock vs user manual diff) governs concurrent edits?",
-      "2. What is the maximum local storage cache quota (e.g., 200MB) before automatic media eviction?",
-      "3. How should synchronization behave when the device is on metered networks or low battery (< 20%)?",
-      "4. What local encryption cipher is required for SQLite databases on client devices?"
+      "What specific user activity metrics and Key Performance Indicators (KPIs) need to be displayed on the dashboard?",
+      "What is the definition of 'without lag'? What is the maximum acceptable latency for real-time data updates (e.g., < 1 second, < 5 seconds)?",
+      "How many concurrent managers are expected to use the dashboard simultaneously?",
+      "What data sources are currently feeding the user activity data, and what is their expected ingestion volume (events per second)?",
+      "What device types and screen resolutions must be supported for the responsive design (e.g., mobile phones, tablets, desktop monitors)?"
     ],
     "functional_requirements": [
-      "FR-01: The Mobile Client shall persist all user record modifications locally into an encrypted SQLite database whenever network connectivity is unavailable.",
-      "FR-02: When network connectivity is reestablished, the Synchronization Manager shall transmit queued mutations in sequential order using vector clocks.",
-      "FR-03: If conflicting edits occur between client and server, the system shall apply a field-level Last-Write-Wins policy based on NTP server timestamps."
+      "The system shall display real-time user activity metrics including active users, session duration, and key user actions.",
+      "The dashboard shall update data visualizations automatically without requiring a manual page refresh.",
+      "The system shall allow managers to filter analytics data by custom date ranges, geographic regions, and user segments.",
+      "The system shall provide responsive UI layouts that adapt seamlessly to desktop, tablet, and mobile screen sizes.",
+      "The system shall support role-based access control (RBAC) to ensure only authorized managers can view sensitive analytics."
     ],
     "non_functional_requirements": [
-      "NFR-01: Reliability: The local storage engine shall guarantee zero data loss of confirmed user inputs during unexpected process termination (grounded in srs_repo).",
-      "NFR-02: Performance: The delta synchronization batch protocol shall complete transmission and reconciliation within 3.5 seconds for payloads under 500KB.",
-      "NFR-03: Security: Local mobile databases shall be encrypted using SQLCipher with AES-256 keys derived from platform secure enclaves (Keychain/KeyStore).",
-      "NFR-04: Efficiency: Background synchronization shall defer heavy batch transfers when device battery is below 20% unless plugged in."
+      "The dashboard shall render initial page load in under 2 seconds under normal network conditions.",
+      "Real-time data streaming latency from event occurrence to dashboard update shall not exceed 2 seconds.",
+      "The system shall support 99.9% uptime availability during standard business operating hours.",
+      "The frontend UI shall maintain a smooth scrolling and interaction frame rate of at least 60 frames per second (fps).",
+      "The system shall securely encrypt all data in transit (using TLS 1.3) and at rest."
     ],
     "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
+      "[ZERO SHOT] Baseline generation without templates or retrieval."
     ],
     "smells_detected": [
-      "Vague words ['secure']: NFR-03: Security: Local mobile databases shall be ..."
+      "Vague words ['seamlessly']: The system shall provide responsive UI layouts tha..."
     ]
   },
   {
-    "prompt_id": "P06",
-    "domain": "Mobile / Cloud",
-    "mode": "multi_agent_rag",
+    "prompt_id": "P03",
+    "domain": "Analytics / Operations",
+    "mode": "structured_no_rag",
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 0.96,
+    "ambiguity_recall": 0.5,
+    "nfr_recall": 0.25,
+    "combined_recall": 0.375,
+    "lexical_grounding_support_ratio": 0.0,
+    "lexical_unsupported_ratio_proxy": 1.0,
+    "groundedness": 0.0,
+    "hallucination_rate": 1.0,
+    "grounded_reqs_ratio": "0/10",
+    "latency_sec": 1.421,
+    "total_tokens": 650,
+    "smells_count": 0,
+    "retrieved_count": 0,
+    "validator_flags_count": 1,
+    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
+    "clarification_questions": [
+      "What is the maximum acceptable end-to-end latency in milliseconds between user activity occurrence and its visualization on the dashboard?",
+      "What is the specific concurrent user capacity (number of managers) the dashboard must support without performance degradation?",
+      "Which precise user activity metrics and event types must be displayed on the analytics dashboard?",
+      "What specific screen resolutions, viewport dimensions, or device categories must the responsive layout support?",
+      "What is the required data retention period for historical user activity displayed within the analytics dashboard?"
+    ],
+    "functional_requirements": [
+      "The system shall display active user session counts updated via streaming telemetry.",
+      "The system shall render user activity trend lines aggregated by minute.",
+      "The system shall provide a filtering mechanism to isolate user activity by geographic region.",
+      "The system shall export raw analytics datasets in CSV format upon manager request.",
+      "The system shall restrict dashboard configuration access exclusively to users assigned the manager role."
+    ],
+    "non_functional_requirements": [
+      "The system shall render incoming real-time telemetry data points within 500 milliseconds of ingestion.",
+      "The system shall maintain a maximum dashboard page load time of 1.5 seconds under a load of 100 concurrent manager sessions.",
+      "The system shall adjust layout reflows across all viewport widths ranging from 320 pixels to 3840 pixels without horizontal scrolling.",
+      "The system shall maintain an operational availability of 99.9% measured over each calendar month.",
+      "The system shall encrypt all telemetry data in transit using Transport Layer Security version 1.3."
+    ],
+    "validator_flags": [
+      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
+    ],
+    "smells_detected": []
+  },
+  {
+    "prompt_id": "P03",
+    "domain": "Analytics / Operations",
+    "mode": "rag",
     "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
+    "fallback_reason": "offline_mode",
     "model_used": "domain_knowledge_generator",
     "iso_quality_score": 1.0,
-    "ambiguity_recall": 0.5,
-    "nfr_recall": 0.75,
+    "ambiguity_recall": 0.25,
+    "nfr_recall": 1.0,
     "combined_recall": 0.625,
+    "lexical_grounding_support_ratio": 0.4286,
+    "lexical_unsupported_ratio_proxy": 0.5714,
     "groundedness": 0.4286,
     "hallucination_rate": 0.5714,
     "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.028,
-    "total_tokens": 1113,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 5,
-    "raw_requirement": "The mobile app needs seamless offline mode so users can save changes locally and sync automatically when back online.",
-    "clarification_questions": [
-      "1. What conflict resolution algorithm (Last-Write-Wins vs vector clock vs user manual diff) governs concurrent edits?",
-      "2. What is the maximum local storage cache quota (e.g., 200MB) before automatic media eviction?",
-      "3. How should synchronization behave when the device is on metered networks or low battery (< 20%)?",
-      "4. What local encryption cipher is required for SQLite databases on client devices?",
-      "Which formal compliance and encryption standards (e.g., TLS 1.3, AES-256, PCI-DSS Level 1, HIPAA) govern this system?"
-    ],
-    "functional_requirements": [
-      "FR-01: The Mobile Client shall persist all user record modifications locally into an encrypted SQLite database whenever network connectivity is unavailable.",
-      "FR-02: When network connectivity is reestablished, the Synchronization Manager shall transmit queued mutations in sequential order using vector clocks.",
-      "FR-03: If conflicting edits occur between client and server, the system shall apply a field-level Last-Write-Wins policy based on NTP server timestamps."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Reliability: The local storage engine shall guarantee zero data loss of confirmed user inputs during unexpected process termination (grounded in srs_repo).",
-      "NFR-02: Performance: The delta synchronization batch protocol shall complete transmission and reconciliation within 3.5 seconds for payloads under 500KB.",
-      "NFR-03: Security: Local mobile databases shall be encrypted using SQLCipher with AES-256 keys derived from platform enforce data protection standards [Candidate baseline: TLS 1.3 and AES-256, subject to stakeholder confirmation] enclaves (Keychain/KeyStore).",
-      "NFR-04: Efficiency: Background synchronization shall defer heavy batch transfers when device battery is below 20% unless plugged in."
-    ],
-    "validator_flags": [
-      "[AUDIT FLAGGED] Vague subjective vocabulary [secure] in NFR: 'NFR-03: Security: Local mobile databases shall be encry...'",
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'sqlcipher' found in draft but absent from prompt and retrieved SRS.",
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[CLARIFICATION ROUTED] Converted 1 unquantified qualitative claims into explicit stakeholder questions.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P07",
-    "domain": "Messaging / DevOps",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 226,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Provide an automated notification system that alerts users about important account updates without delays.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P07",
-    "domain": "Messaging / DevOps",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 459,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Provide an automated notification system that alerts users about important account updates without delays.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P07",
-    "domain": "Messaging / DevOps",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.029,
-    "total_tokens": 1079,
+    "latency_sec": 7.652,
+    "total_tokens": 1159,
     "smells_count": 0,
     "retrieved_count": 5,
     "validator_flags_count": 1,
-    "raw_requirement": "Provide an automated notification system that alerts users about important account updates without delays.",
+    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
     "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
+      "1. What is the maximum acceptable telemetry delay from event occurrence to UI render (e.g. <= 800ms)?",
+      "2. What specific Role-Based Access Control (RBAC) tiers must be differentiated for dashboard viewers?",
+      "3. How long should 1-second high-resolution granular telemetry be retained prior to aggregation rollup?",
+      "4. What automated alert channels (e.g., PagerDuty, Slack webhooks) must be triggered on threshold breaches?"
     ],
     "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
+      "FR-01: The Telemetry Ingestion Engine shall establish bidirectional WebSocket connections (RFC 6455) to broadcast real-time metrics to active dashboard client sessions.",
+      "FR-02: The system shall enforce Role-Based Access Control (RBAC) categorizing viewers into SuperAdmin, OperationsManager, and Auditor tiers.",
+      "FR-03: When monitored operational metrics breach threshold limits, the Alerting Subsystem shall dispatch webhook notifications within 500 milliseconds."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
+      "NFR-01: Latency: The dashboard UI shall render operational metric updates with an end-to-end telemetry delay not exceeding 800 milliseconds (grounded in srs_repo).",
+      "NFR-02: Scalability: The telemetry broker shall support at least 2,000 concurrent administrative WebSocket connections without dropped messages.",
+      "NFR-03: Responsiveness: The dashboard interface shall dynamically adapt across viewports from 1280x720 up to 3840x2160 without layout distortion.",
+      "NFR-04: Resilience: Upon connection loss, the client shall execute exponential backoff reconnection with jitter (initial delay 1.0s, max delay 15s)."
     ],
     "validator_flags": [
       "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
@@ -1167,557 +500,40 @@
     "smells_detected": []
   },
   {
-    "prompt_id": "P07",
-    "domain": "Messaging / DevOps",
+    "prompt_id": "P03",
+    "domain": "Analytics / Operations",
     "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.026,
-    "total_tokens": 1079,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Provide an automated notification system that alerts users about important account updates without delays.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P08",
-    "domain": "Identity & Access Management",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 223,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Enable one-click social login with Google and Apple so users don't have to remember passwords.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P08",
-    "domain": "Identity & Access Management",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 456,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Enable one-click social login with Google and Apple so users don't have to remember passwords.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P08",
-    "domain": "Identity & Access Management",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.028,
-    "total_tokens": 1098,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "Enable one-click social login with Google and Apple so users don't have to remember passwords.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P08",
-    "domain": "Identity & Access Management",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.029,
-    "total_tokens": 1098,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Enable one-click social login with Google and Apple so users don't have to remember passwords.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P09",
-    "domain": "Infrastructure / Scalability",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.3875,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 224,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "The system must handle massive traffic spikes during flash sales without crashing or slowing down.",
-    "clarification_questions": [
-      "Who are the primary target users?",
-      "What is the expected project delivery date?",
-      "What third party services should be connected?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should provide a simple and user-friendly interface.",
-      "FR-02: Users can perform key actions quickly and safely."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The system must be fast and responsive.",
-      "NFR-02: The application should be robust and secure."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should provide a simple and user...",
-      "Vague words ['simple', 'user-friendly']: FR-01: The system should provide a simple and user...",
-      "Missing 'shall': FR-02: Users can perform key actions quickly and s...",
-      "Vague words ['quickly', 'safely']: FR-02: Users can perform key actions quickly and s...",
-      "Missing 'shall': NFR-01: The system must be fast and responsive....",
-      "Vague words ['fast']: NFR-01: The system must be fast and responsive....",
-      "Missing 'shall': NFR-02: The application should be robust and secur...",
-      "Vague words ['robust', 'secure']: NFR-02: The application should be robust and secur..."
-    ]
-  },
-  {
-    "prompt_id": "P09",
-    "domain": "Infrastructure / Scalability",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
+    "execution_source": "llm",
+    "fallback_reason": null,
+    "model_used": "gemini-flash-lite-latest",
+    "iso_quality_score": 1.0,
     "ambiguity_recall": 0.25,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.25,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 457,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "The system must handle massive traffic spikes during flash sales without crashing or slowing down.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P09",
-    "domain": "Infrastructure / Scalability",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.375,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.028,
-    "total_tokens": 1137,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "The system must handle massive traffic spikes during flash sales without crashing or slowing down.",
-    "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
-    ],
-    "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P09",
-    "domain": "Infrastructure / Scalability",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9714,
-    "ambiguity_recall": 0.25,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.375,
-    "groundedness": 0.1429,
-    "hallucination_rate": 0.8571,
-    "grounded_reqs_ratio": "1/7",
-    "latency_sec": 0.024,
-    "total_tokens": 1137,
+    "nfr_recall": 0.75,
+    "combined_recall": 0.5,
+    "lexical_grounding_support_ratio": 1.0,
+    "lexical_unsupported_ratio_proxy": 0.0,
+    "groundedness": 1.0,
+    "hallucination_rate": 0.0,
+    "grounded_reqs_ratio": "5/5",
+    "latency_sec": 4.669,
+    "total_tokens": 1190,
     "smells_count": 0,
     "retrieved_count": 5,
     "validator_flags_count": 2,
-    "raw_requirement": "The system must handle massive traffic spikes during flash sales without crashing or slowing down.",
+    "raw_requirement": "Build a responsive real-time analytics dashboard for managers to monitor user activity without lag.",
     "clarification_questions": [
-      "1. What specific quantified operational metric defines acceptable latency (e.g. <= 500ms at p95)?",
-      "2. What data security, encryption, and regulatory standards govern this subsystem?",
-      "3. What is the expected peak concurrent user load and target availability uptime (e.g. 99.95%)?",
-      "4. What error handling and automated fallback retry semantics are required for external dependencies?"
+      "What specific authentication and authorization mechanisms shall be enforced to determine 'authorized operators' for exporting metric traces?",
+      "What specific historical telemetry retention tiers and aggregation granularities shall be applied beyond the initial 90-day rollup period?",
+      "What exact communication protocols and encryption standards shall be used for WebSocket connections and external PagerDuty webhook triggers?"
     ],
     "functional_requirements": [
-      "FR-01: When an authorized user triggers the primary action, the subsystem shall validate all request parameters and execute the business transaction within 1.5 seconds.",
-      "FR-02: In the event of upstream service failure, the system shall execute an exponential backoff retry up to 3 attempts before returning a standardized error code.",
-      "FR-03: The system shall record an immutable audit entry containing user identifier, action timestamp in UTC, and operation outcome."
+      "FR-01: When metric values exceed configured operational thresholds (CPU > 85%, Error Rate > 1%), the Alerting Subsystem shall dispatch PagerDuty webhook triggers and visually highlight the affected metric card within 500 milliseconds.",
+      "FR-02: The dashboard shall retain high-resolution granular telemetry at 1-second intervals for 72 hours and roll up historical metrics into 5-minute averages for 90 days.",
+      "FR-03: The system shall provide an export feature allowing authorized operators to download metric traces in JSON and Parquet formats covering custom time windows."
     ],
     "non_functional_requirements": [
-      "NFR-01: Performance: The service shall complete transactions with a response latency under 1.5 seconds at the 95th percentile (grounded in srs_repo).",
-      "NFR-02: Security: All persistent data shall be encrypted using AES-256 and transit communications shall use TLS 1.3.",
-      "NFR-03: Availability: The service shall maintain a monthly availability uptime of at least 99.95%.",
-      "NFR-04: Scalability: The architecture shall scale horizontally to support at least 2,500 concurrent requests without service degradation."
-    ],
-    "validator_flags": [
-      "[UNGROUNDED CLAIM FLAGGED] Ungrounded technology commitment 'aes-256' found in draft but absent from prompt and retrieved SRS.",
-      "[REFINEMENT APPLIED] Enforced ISO 29148 modal 'shall', eliminated singularity defects, and tagged unconfirmed metrics as candidate baselines."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P10",
-    "domain": "Healthcare / Compliance",
-    "mode": "zero_shot",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.425,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.0,
-    "combined_recall": 0.0,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/4",
-    "latency_sec": 0.0,
-    "total_tokens": 236,
-    "smells_count": 8,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Allow authorized doctors to export medical records in a user-friendly format while keeping data confidential.",
-    "clarification_questions": [
-      "What colors should the booking page use?",
-      "Do you want a mobile app or just a website?",
-      "Should doctors have nice profile pictures?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system should allow patients to book appointments quickly and easily.",
-      "FR-02: The app will send confirmation emails fast after booking."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: The website must be fast and secure.",
-      "NFR-02: The user interface should be very user-friendly and intuitive."
-    ],
-    "validator_flags": [
-      "[ZERO SHOT] Baseline generation without templates or retrieval."
-    ],
-    "smells_detected": [
-      "Missing 'shall': FR-01: The system should allow patients to book ap...",
-      "Vague words ['easily', 'quickly']: FR-01: The system should allow patients to book ap...",
-      "Missing 'shall': FR-02: The app will send confirmation emails fast ...",
-      "Vague words ['fast']: FR-02: The app will send confirmation emails fast ...",
-      "Missing 'shall': NFR-01: The website must be fast and secure....",
-      "Vague words ['fast', 'secure']: NFR-01: The website must be fast and secure....",
-      "Missing 'shall': NFR-02: The user interface should be very user-fri...",
-      "Vague words ['user-friendly']: NFR-02: The user interface should be very user-fri..."
-    ]
-  },
-  {
-    "prompt_id": "P10",
-    "domain": "Healthcare / Compliance",
-    "mode": "structured_no_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9667,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.25,
-    "combined_recall": 0.125,
-    "groundedness": 0.0,
-    "hallucination_rate": 1.0,
-    "grounded_reqs_ratio": "0/6",
-    "latency_sec": 0.0,
-    "total_tokens": 460,
-    "smells_count": 0,
-    "retrieved_count": 0,
-    "validator_flags_count": 1,
-    "raw_requirement": "Allow authorized doctors to export medical records in a user-friendly format while keeping data confidential.",
-    "clarification_questions": [
-      "1. What is the maximum acceptable latency for end-user operations?",
-      "2. What specific compliance standards (e.g., GDPR, HIPAA, PCI-DSS) govern this subsystem?",
-      "3. What are the quantified peak throughput targets (requests per second)?"
-    ],
-    "functional_requirements": [
-      "FR-01: The system shall validate user authentication credentials before initiating transactional operations.",
-      "FR-02: When an authorized user executes a submission, the system shall record the transaction with a timestamp in UTC.",
-      "FR-03: The system shall return a structured confirmation response within 1.5 seconds of request receipt."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The service shall respond to 95% of user requests in less than 1.5 seconds under normal load.",
-      "NFR-02: Security: The system shall encrypt all sensitive persistent data using AES-256 and data in transit using TLS 1.3.",
-      "NFR-03: Availability: The system shall achieve an availability of at least 99.9% uptime over every 30-day period."
-    ],
-    "validator_flags": [
-      "[STRUCTURED PROMPT] Formatted according to ISO 29148 rules without retrieval context."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P10",
-    "domain": "Healthcare / Compliance",
-    "mode": "rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.25,
-    "groundedness": 0.4286,
-    "hallucination_rate": 0.5714,
-    "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.032,
-    "total_tokens": 1168,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 1,
-    "raw_requirement": "Allow authorized doctors to export medical records in a user-friendly format while keeping data confidential.",
-    "clarification_questions": [
-      "1. What is the slot-locking duration (e.g. 10 minutes) to prevent concurrent double-booking during checkout?",
-      "2. What is the advance notice deadline for penalty-free appointment rescheduling or cancellation?",
-      "3. Does patient identity verification require Multi-Factor Authentication (MFA) prior to accessing ePHI?",
-      "4. What calendar integration format is mandated (iCalendar .ics vs Google Calendar API)?"
-    ],
-    "functional_requirements": [
-      "FR-01: When a verified patient selects an available doctor time slot, the Scheduling Engine shall lock the time slot for 10 minutes to prevent concurrent reservation conflicts.",
-      "FR-02: In the event of concurrent booking attempts for an identical time slot, the system shall assign the slot to the first committed database transaction and present alternative availability to other callers.",
-      "FR-03: The system shall allow registered patients to reschedule or cancel appointments up to 24 hours prior to the scheduled start time without financial penalty."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The appointment booking page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on 4G connections (grounded in srs_repo).",
-      "NFR-02: Security: All patient scheduling records and personal health information shall be encrypted using AES-256 at rest and TLS 1.3 in transit in compliance with HIPAA 45 CFR Part 164.",
-      "NFR-03: Availability: The patient booking portal shall maintain a minimum availability of 99.9% uptime over any 30-day rolling window.",
-      "NFR-04: Usability: The booking interface shall conform to W3C Web Content Accessibility Guidelines (WCAG) 2.1 Level AA."
-    ],
-    "validator_flags": [
-      "[RAG CONTEXT] Grounded in 5 retrieved SRS clauses from PURE knowledge base."
-    ],
-    "smells_detected": []
-  },
-  {
-    "prompt_id": "P10",
-    "domain": "Healthcare / Compliance",
-    "mode": "multi_agent_rag",
-    "execution_source": "rule_based_fallback",
-    "fallback_reason": "circuit_breaker_active_cooldown",
-    "model_used": "domain_knowledge_generator",
-    "iso_quality_score": 0.9429,
-    "ambiguity_recall": 0.0,
-    "nfr_recall": 0.5,
-    "combined_recall": 0.25,
-    "groundedness": 0.4286,
-    "hallucination_rate": 0.5714,
-    "grounded_reqs_ratio": "3/7",
-    "latency_sec": 0.024,
-    "total_tokens": 1168,
-    "smells_count": 0,
-    "retrieved_count": 5,
-    "validator_flags_count": 2,
-    "raw_requirement": "Allow authorized doctors to export medical records in a user-friendly format while keeping data confidential.",
-    "clarification_questions": [
-      "1. What is the slot-locking duration (e.g. 10 minutes) to prevent concurrent double-booking during checkout?",
-      "2. What is the advance notice deadline for penalty-free appointment rescheduling or cancellation?",
-      "3. Does patient identity verification require Multi-Factor Authentication (MFA) prior to accessing ePHI?",
-      "4. What calendar integration format is mandated (iCalendar .ics vs Google Calendar API)?"
-    ],
-    "functional_requirements": [
-      "FR-01: When a verified patient selects an available doctor time slot, the Scheduling Engine shall lock the time slot for 10 minutes to prevent concurrent reservation conflicts.",
-      "FR-02: In the event of concurrent booking attempts for an identical time slot, the system shall assign the slot to the first committed database transaction and present alternative availability to other callers.",
-      "FR-03: The system shall allow registered patients to reschedule or cancel appointments up to 24 hours prior to the scheduled start time without financial penalty."
-    ],
-    "non_functional_requirements": [
-      "NFR-01: Performance: The appointment booking page shall achieve a Largest Contentful Paint (LCP) of less than 1.5 seconds on 4G connections (grounded in srs_repo).",
-      "NFR-02: Security: All patient scheduling records and personal health information shall be encrypted using AES-256 at rest and TLS 1.3 in transit in compliance with HIPAA 45 CFR Part 164.",
-      "NFR-03: Availability: The patient booking portal shall maintain a minimum availability of 99.9% uptime over any 30-day rolling window.",
-      "NFR-04: Usability: The booking interface shall conform to W3C Web Content Accessibility Guidelines (WCAG) 2.1 Level AA."
+      "NFR-01: The dashboard UI shall render metric updates received via WebSocket with an end-to-end telemetry delay not exceeding 800 milliseconds from physical occurrence.",
+      "NFR-02: The dashboard web application shall dynamically adjust layouts across screen viewports ranging from 1280x720 up to 3840x2160 without horizontal clipping or broken widget grids."
     ],
     "validator_flags": [
       "[AUDIT PASSED] Conforms to ISO 29148 standards with 0 smells detected.",

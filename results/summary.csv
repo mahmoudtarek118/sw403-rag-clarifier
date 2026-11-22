@@ -1,5 +1,7 @@
-mode,execution_source,ISO_29148_Quality_Score,Ambiguity_Recall,NFR_Recall,Combined_Recall,Groundedness,Hallucination_Rate,Avg_Latency_Sec,Avg_Tokens
-zero_shot,rule_based_fallback,0.4012,0.0,0.0,0.0,0.075,0.925,0.0615,225.7
-structured_no_rag,rule_based_fallback,0.9667,0.025,0.25,0.1375,0.0,1.0,0.0,457.8
-rag,rule_based_fallback,0.9693,0.275,0.625,0.45,0.3572,0.6428,0.5362,1126.7
-multi_agent_rag,rule_based_fallback,0.9714,0.275,0.625,0.45,0.3572,0.6428,0.026,1126.7
+mode,execution_source,ISO_29148_Quality_Score,Ambiguity_Recall,NFR_Recall,Combined_Recall,Lexical_Grounding_Support_Ratio,Lexical_Unsupported_Ratio_Proxy,Avg_Latency_Sec,Avg_Tokens
+zero_shot,rule_based_fallback,0.45,0.0,0.0,0.0,0.25,0.75,2.1,217.0
+zero_shot,llm,0.9425,0.5,0.5,0.5,0.0,1.0,3.7455,555.5
+structured_no_rag,llm,0.9704,0.4167,0.3333,0.375,0.0,1.0,1.647,681.0
+rag,llm,0.98,0.0,0.625,0.3125,1.0,0.0,3.4785,1126.0
+rag,rule_based_fallback,1.0,0.25,1.0,0.625,0.4286,0.5714,7.652,1159.0
+multi_agent_rag,llm,0.9867,0.1667,0.6667,0.4167,1.0,0.0,2.875,1142.3333
