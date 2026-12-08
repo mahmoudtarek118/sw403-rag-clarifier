@@ -8,12 +8,16 @@ requests>=2.31.0
 
 # Vector DB & Embeddings
 chromadb>=0.5.0
-sentence-transformers>=3.0.0
 langchain-text-splitters>=0.2.0
 
 # CPU-only PyTorch build (keeps hosted deployments small; no CUDA stack needed)
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.4.1+cpu
+
+# Embedding stack pinned to a mutually compatible set: newer transformers releases
+# require a newer torch than the CPU wheel above provides.
+transformers==4.46.3
+sentence-transformers==3.3.1
 
 # LLM & Generation
 google-generativeai>=0.8.0
