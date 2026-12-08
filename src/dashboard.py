@@ -236,14 +236,14 @@ with tab_evaluation:
         c1_r_val = c1_rec[0] if len(c1_rec) else 0.20
         c4_r_val = c4_rec[0] if len(c4_rec) else 0.85
 
-        c1_halluc = summary_df.loc[summary_df["mode"] == "zero_shot", "Hallucination_Rate"].values
-        c4_halluc = summary_df.loc[summary_df["mode"] == "multi_agent_rag", "Hallucination_Rate"].values
+        c1_halluc = summary_df.loc[summary_df["mode"] == "zero_shot", "Lexical_Unsupported_Ratio_Proxy"].values
+        c4_halluc = summary_df.loc[summary_df["mode"] == "multi_agent_rag", "Lexical_Unsupported_Ratio_Proxy"].values
         c1_h_val = c1_halluc[0] if len(c1_halluc) else 0.75
         c4_h_val = c4_halluc[0] if len(c4_halluc) else 0.12
 
         kpi1.metric("C1 -> C4 Quality Score", f"{c4_val:.2f}", delta=f"+{c4_val - c1_val:.2f}")
         kpi2.metric("C1 -> C4 Recall Gain", f"{c4_r_val * 100:.1f}%", delta=f"+{(c4_r_val - c1_r_val) * 100:.1f}%")
-        kpi3.metric("C1 -> C4 Hallucination Drop", f"{c4_h_val * 100:.1f}%", delta=f"-{(c1_h_val - c4_h_val) * 100:.1f}%", delta_color="inverse")
+        kpi3.metric("C1 -> C4 Unsupported-Text Drop", f"{c4_h_val * 100:.1f}%", delta=f"-{(c1_h_val - c4_h_val) * 100:.1f}%", delta_color="inverse")
         kpi4.metric("Benchmark Runs Logged", f"{len(eval_runs)} Runs")
 
         st.markdown("---")
@@ -270,8 +270,8 @@ with tab_evaluation:
         chart_col3, chart_col4 = st.columns(2)
 
         with chart_col3:
-            st.markdown("#### 🛡️ Groundedness vs Hallucination Rate")
-            chart_data = summary_df[["mode", "Groundedness", "Hallucination_Rate"]].set_index("mode")
+            st.markdown("#### 🛡️ Lexical Grounding vs Unsupported Text (proxy)")
+            chart_data = summary_df[["mode", "Lexical_Grounding_Support_Ratio", "Lexical_Unsupported_Ratio_Proxy"]].set_index("mode")
             st.bar_chart(chart_data)
 
         with chart_col4:
