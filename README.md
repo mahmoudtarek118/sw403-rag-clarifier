@@ -9,6 +9,16 @@
 
 ---
 
+## Live Demo
+
+**[Open the interactive clarifier ->](https://sw403-rag-clarifier.streamlit.app/)**
+
+Hosted on Streamlit Community Cloud, deploying `src/dashboard.py` from this repository (`main` branch, Python 3.11).
+
+> **What the hosted demo runs:** no `GEMINI_API_KEY` is configured on the hosted instance, so every request is served by the pipeline's documented **rule-based fallback** generator. The UI prints the active engine on every result (`Execution Source: rule_based_fallback`), so nothing is misrepresented. Retrieval is live: the ChromaDB index is built from `data/raw_srs/` on first load, so C3 and C4 return real retrieved SRS clauses. Add `GEMINI_API_KEY` to the app's secrets to switch the same deployment to live Gemini generation.
+
+---
+
 ## 1. Executive Summary & Problem Formulation
 
 ### The Problem
@@ -77,7 +87,7 @@ flowchart TD
 
 ## 4. Empirical Evaluation Results (Phase 2 Prototype)
 
-Evaluated across benchmark ambiguous stakeholder prompts spanning Healthcare, FinTech, EdTech, Mobile Sync, Identity/Auth, Analytics, and Scalability.
+`data/benchmark/test_prompts.json` defines 10 ambiguous stakeholder prompts. The committed run in `results/` covers the first 3 of them (P01 Healthcare, P02 FinTech / E-Commerce, P03 Analytics / Operations), each executed under all 4 experimental conditions: 12 runs in total. 10 of those runs called the live LLM; 2 runs (P02 zero-shot and P03 single-agent RAG) were served by the rule-based fallback when the API quota was exhausted, and they are tagged `rule_based_fallback` in `results/eval_results.json`. `results/summary.csv` aggregates the same 12 runs into 6 rows, one per condition and execution source. Prompts P04-P10 are present in the benchmark file but are not part of the committed results.
 
 ### Aggregate Comparison Table (`results/summary.csv`)
 
@@ -86,9 +96,11 @@ Evaluated across benchmark ambiguous stakeholder prompts spanning Healthcare, Fi
 > - **Caveat on Semantic Verification**: This is an *approximate lexical proxy* (substantive token overlap against retrieved context/raw prompt), *not* formal semantic Natural Language Inference (NLI) or formal factual truth verification.
 > - **C3 vs C4 Equivalence in Lexical Metrics**: Because C3 (Single-Agent RAG) and C4 (Multi-Agent RAG) operate on the identical retrieved ChromaDB chunks, their lexical support and recall metrics are equivalent. The primary academic gain of C4 (Validator Agent) is **syntactic ISO 29148 quality compliance (modal 'shall', singularity), quarantining ungrounded claims as proposed candidate baselines, and routing unquantified metrics into explicit stakeholder questions**.
 > - **Execution Source Transparency**: The execution source is explicitly tagged per run (`llm` for live API calls vs `rule_based_fallback` during API quota limits).
-> - **Dataset Provenance**: Curated synthetic benchmark fixtures modeled after PURE and IEEE 830 specifications (see [`data/raw_srs/DATASET_PROVENANCE.md`](file:///c:/Users/mahmo/OneDrive/Desktop/sw403-rag-clarifier/data/raw_srs/DATASET_PROVENANCE.md)).
+> - **Dataset Provenance**: Curated synthetic benchmark fixtures modeled after PURE and IEEE 830 specifications (see [`data/raw_srs/DATASET_PROVENANCE.md`](data/raw_srs/DATASET_PROVENANCE.md)).
 
 #### Live LLM Benchmark Results (`gemini-flash-lite-latest`)
+
+> Averages over the 10 runs that executed against the live LLM (P01-P03, 4 conditions, minus the 2 fallback runs). The 2 `rule_based_fallback` runs are reported as their own rows in `results/summary.csv` and are excluded here.
 | Experimental Condition | Execution Source | ISO 29148 Quality Score | Ambiguity Recall | NFR Target Recall | Combined Recall | Lexical Grounding Support | Lexical Unsupported Proxy | Avg Latency (s) | Avg Tokens |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **C1: Zero-Shot** | `llm` | **0.9425** | 0.5000 | 0.5000 | 0.5000 | 0.0000 | **1.0000** | 3.75s | 555.5 |
@@ -131,7 +143,7 @@ sw403-rag-clarifier/
 │       └── test_prompts.json     # 10 benchmark ambiguous prompts with expected NFRs
 ├── chroma_db/                    # Persistent local ChromaDB vector store
 ├── results/
-│   ├── eval_results.json         # Complete 40-run evaluation log with smell traces
+│   ├── eval_results.json         # 12-run evaluation log (3 prompts x 4 conditions) with smell traces
 │   └── summary.csv               # Aggregated condition comparison table
 ├── src/
 │   ├── __init__.py               # Python package initialization
