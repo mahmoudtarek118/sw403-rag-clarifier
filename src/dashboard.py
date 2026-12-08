@@ -44,11 +44,28 @@ st.caption(
     "Grounded in PURE SRS & ISO/IEC/IEEE 29148 Quality Rules"
 )
 
+# Vector store bootstrap
+@st.cache_resource(show_spinner="Preparing the ChromaDB knowledge base...")
+def load_ingestor():
+    """
+    Loads the ingestor once per session and builds the vector index on first run.
+    A fresh checkout (chroma_db/ is gitignored) has an empty collection, so the
+    index is built from data/raw_srs/ the first time the app loads.
+    """
+    ing = get_ingestor()
+    try:
+        if ing.collection.count() == 0:
+            ing.build_vector_store(reset=True)
+    except Exception as e:
+        st.warning(f"Vector index build skipped: {e}")
+    return ing
+
+
 # Sidebar System Health & Info
 with st.sidebar:
     st.header("⚙️ System Status")
     try:
-        ingestor = get_ingestor()
+        ingestor = load_ingestor()
         chunk_count = ingestor.collection.count()
         st.success(f"ChromaDB Active ({chunk_count} chunks)")
     except Exception as e:
@@ -196,7 +213,9 @@ with tab_interactive:
 with tab_evaluation:
     st.subheader("Empirical Evaluation & Comparative Metrics (Phase 2 Results)")
     st.write(
-        "Evaluation results across 10 ambiguous benchmark prompts evaluating all 4 experimental conditions. "
+        "Evaluation results from the committed benchmark run in results/eval_results.json: the first 3 of the 10 "
+        "benchmark prompts (P01-P03), each evaluated under all 4 experimental conditions (12 runs; 2 of those "
+        "runs were served by the rule-based fallback because no LLM API key was available). "
         "Metrics quantify ISO/IEC/IEEE 29148 quality smell elimination, ambiguity resolution, and groundedness."
     )
 
